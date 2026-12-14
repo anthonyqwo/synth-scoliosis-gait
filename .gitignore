@@ -1,0 +1,20 @@
+.venv/
+__pycache__/
+*.py[cod]
+
+# Licensed data and models: never commit (Scoliosis1K, AASCE, AMASS, SMPL-X)
+data/*
+!data/README.md
+*.zip
+*.pkl
+*.npz
+
+# Training outputs
+output/
+*.pt
+events.out.tfevents.*
+
+# Synced from third_party/OpenGait by scripts/run_opengait.py
+configs/default.yaml
+
+.claude/settings.local.json
