@@ -8,3 +8,6 @@ kornia
 einops
 scikit-learn
 matplotlib
+# Imported by other OpenGait models at package import time
+imageio
+lightly
