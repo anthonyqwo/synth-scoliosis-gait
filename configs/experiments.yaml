@@ -1,0 +1,28 @@
+# E5 uses E1/E4 directly for the official 118 condition.
+seed: 42
+frames_per_view: 45
+views: [0, 180]
+experiments:
+  E1: {name: E1_real_118, mode: real}
+  E2: {name: E2_repeat, mode: repeat, ratio: 2}
+  E3: {name: E3_weighted, mode: weighted}
+  E4: {name: E4_mix, mode: mix, ratio: 2}
+  E5_112_real: {name: E5_112_real, mode: real, split: '112'}
+  E5_112_mix: {name: E5_112_mix, mode: mix, split: '112', ratio: 1}
+  E5_114_real: {name: E5_114_real, mode: real, split: '114'}
+  E5_114_mix: {name: E5_114_mix, mode: mix, split: '114', ratio: 2}
+  E5_1116_real: {name: E5_1116_real, mode: real, split: '1116'}
+  E5_1116_mix: {name: E5_1116_mix, mode: mix, split: '1116', ratio: 2}
+  E6: {name: E6_synthetic, mode: synthetic, ratio: 2}
+  E7_sine: {name: E7_sine, mode: mix, ratio: 2, sine: true}
+  E7_clean: {name: E7_clean, mode: mix, ratio: 2, noise: false}
+  E7_front: {name: E7_front, mode: mix, ratio: 2, front: true}
+  E7_twist: {name: E7_twist, mode: mix, ratio: 2, twist: true}
+  E7_negative: {name: E7_negative, mode: mix, ratio: 2, negative_extra: 0.15}
+  E7_threshold: {name: E7_threshold, mode: mix, ratio: 2, positive_min: 20}
+  E8_real: {name: E8_real, mode: real, bam: true}
+  E8_mix: {name: E8_mix, mode: mix, ratio: 2, bam: true}
+  FT: {name: FT_from_E6, mode: real}
+  VAL4: {name: VAL4, mode: mix, ratio: 4, validation: true}
+  VAL2: {name: VAL2, mode: mix, ratio: 2, validation: true}
+  VAL1: {name: VAL1, mode: mix, ratio: 1, validation: true}

@@ -1,0 +1,67 @@
+"""OpenGait extensions registered only in this single-process launcher."""
+import random
+
+import torch
+import torch.nn.functional as F
+from data import sampler
+from modeling import losses, models
+
+
+class RepeatSampler(sampler.TripletSampler):
+    """Virtual class repeats with distinct PIDs in each triplet batch."""
+    def __init__(self, dataset, batch_size, targets, batch_shuffle=False):
+        super().__init__(dataset, batch_size, batch_shuffle)
+        self.groups = {name: [] for name in targets}
+        for pid in dataset.label_set:
+            self.groups[dataset.types_list[dataset.indices_dict[pid][0]]].append(pid)
+        self.pool = [name for name, count in targets.items() for _ in range(count)]
+
+    def __iter__(self):
+        p, k = self.batch_size
+        if min(map(len, self.groups.values())) < p:
+            raise ValueError("Too few distinct IDs for this repeat sampler batch")
+        while True:
+            classes = random.sample(self.pool, p)
+            indices = []
+            for name, group in self.groups.items():
+                for pid in random.sample(group, classes.count(name)):
+                    indices.extend(random.choices(self.dataset.indices_dict[pid], k=k))
+            if self.batch_shuffle:
+                random.shuffle(indices)
+            yield indices
+
+
+class WeightedCE(losses.CrossEntropyLoss):
+    def __init__(self, weights, scale=16, loss_term_weight=1., log_accuracy=True):
+        super().__init__(scale=scale, loss_term_weight=loss_term_weight, log_accuracy=log_accuracy)
+        self.register_buffer('weights', torch.tensor(weights, dtype=torch.float), persistent=False)
+
+    def forward(self, logits, labels):
+        target = labels[:, None].expand(-1, logits.shape[-1])
+        ce = F.cross_entropy(logits.float()*self.scale, target, label_smoothing=self.eps, reduction='none')
+        weights = self.weights[labels]
+        loss = (ce.mean(1) * weights).sum() / weights.sum()
+        self.info.update(loss=loss.detach(), accuracy=(logits.argmax(1) == target).float().mean())
+        return loss, self.info
+
+
+class ScoNetBAM(models.ScoNet):
+    """Project variant with an auxiliary neutral-vs-rest classifier."""
+    def build_network(self, model_cfg):
+        super().build_network(model_cfg)
+        self.neutral = torch.nn.Linear(model_cfg['SeparateFCs']['out_channels'], 1)
+
+    def forward(self, inputs):
+        out = super().forward(inputs)
+        if self.training:
+            feats = out['training_feat']
+            x = feats['triplet']['embeddings'].mean(-1)
+            target = (feats['softmax']['labels'] == 1).float()
+            feats['bam'] = 0.5 * F.binary_cross_entropy_with_logits(self.neutral(x).flatten().float(), target)
+        return out
+
+
+def install():
+    sampler.RepeatSampler = RepeatSampler
+    losses.WeightedCE = WeightedCE
+    models.ScoNetBAM = ScoNetBAM

@@ -42,6 +42,7 @@ def main():
 
     cfg = yaml.safe_load((ROOT / "configs" / "sconet" / "e1_real_118.yaml").read_text(encoding="utf-8"))
     cfg["data_cfg"]["dataset_root"] = str(data)
+    cfg["data_cfg"]["num_workers"] = 0
     cfg["data_cfg"]["dataset_partition"] = str(partition)
     for section in ("trainer_cfg", "evaluator_cfg"):
         cfg[section]["save_name"] = "smoke"

@@ -1,6 +1,8 @@
 # PyTorch is installed separately with the CUDA build:
 #   pip install torch torchvision --index-url https://download.pytorch.org/whl/cu126
 pyyaml
+numpy
+scipy
 tensorboard
 opencv-python
 tqdm

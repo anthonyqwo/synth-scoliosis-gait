@@ -26,7 +26,7 @@ ROOT = Path(__file__).resolve().parents[1]
 OPENGAIT = ROOT / "third_party" / "OpenGait"
 
 
-def resolve_config(cfg_path: Path, seed: int) -> Path:
+def resolve_config(cfg_path: Path, seed: int, init_weights=None) -> Path:
     """Write a copy of the config with the seed suffix applied to save_name."""
     import yaml
 
@@ -35,6 +35,10 @@ def resolve_config(cfg_path: Path, seed: int) -> Path:
     for section in ("trainer_cfg", "evaluator_cfg"):
         if section in cfg and "save_name" in cfg[section]:
             cfg[section]["save_name"] = f"{cfg[section]['save_name']}_seed{seed}"
+    if init_weights:
+        if not Path(init_weights).is_file():
+            raise FileNotFoundError(init_weights)
+        cfg["trainer_cfg"].update(restore_hint=init_weights, optimizer_reset=True, scheduler_reset=True)
     out_dir = ROOT / "output" / "_resolved_cfgs"
     out_dir.mkdir(parents=True, exist_ok=True)
     out = out_dir / f"{cfg_path.stem}_seed{seed}.yaml"
@@ -80,6 +84,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--cfgs", required=True, help="config path, relative to the project root or absolute")
     parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument("--iter", type=int, default=0)
+    parser.add_argument("--features", action="store_true")
+    parser.add_argument("--init-weights")
     args, passthrough = parser.parse_known_args()
 
     cfg_path = Path(args.cfgs)
@@ -99,9 +106,15 @@ def main():
     if not local_default.exists() or not filecmp.cmp(upstream_default, local_default, shallow=False):
         shutil.copyfile(upstream_default, local_default)
 
-    resolved = resolve_config(cfg_path, args.seed)
+    resolved = resolve_config(cfg_path, args.seed, args.init_weights)
+    import yaml
+    cfg = yaml.safe_load(resolved.read_text(encoding="utf-8"))
+    data = cfg["data_cfg"]
+    if args.iter:
+        passthrough.extend(["--iter", str(args.iter)])
     setup_single_process_ddp()
 
+    sys.path.insert(0, str(ROOT))
     sys.path.insert(0, str(OPENGAIT / "opengait"))
     import utils  # OpenGait's utils package
     import utils.common
@@ -113,10 +126,29 @@ def main():
 
     utils.common.init_seeds = init_seeds
     utils.init_seeds = init_seeds
+    # A single process has no gradients or buffers to synchronize. In
+    # particular, avoid CUDA collectives on Windows Gloo.
+    utils.get_ddp_module = lambda module, *a, **kw: module
+    utils.common.get_ddp_module = utils.get_ddp_module
+    from synthgait.metrics import install_evaluator
+    from synthgait.extensions import install
+    install()
+    ev = cfg["evaluator_cfg"]
+    folder = ROOT / "output" / data["dataset_name"] / cfg["model_cfg"]["model"] / ev["save_name"]
+    if args.features:
+        from synthgait.metrics import install_features
+        install_features(folder / "features")
+    else:
+        install_evaluator(folder / f"eval_{args.iter or ev['restore_hint']:05d}")
 
     main_py = OPENGAIT / "opengait" / "main.py"
     sys.argv = [str(main_py), "--cfgs", str(resolved), *passthrough]
-    runpy.run_path(str(main_py), run_name="__main__")
+    import torch.distributed as dist
+    try:
+        runpy.run_path(str(main_py), run_name="__main__")
+    finally:
+        if dist.is_initialized():
+            dist.destroy_process_group()
 
 
 if __name__ == "__main__":
