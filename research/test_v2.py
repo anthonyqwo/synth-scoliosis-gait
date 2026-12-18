@@ -2,6 +2,7 @@ import unittest
 import numpy as np
 from scipy.spatial.transform import Rotation
 from .bench_geometry import evaluate
+from .ct_recovery import OCTANTS, solve_leave_one_out, solve_recovery, summarize_rows, verify_octant_correspondence
 from .register import KEEP, fit, pose
 from .warp import transform,alignment
 from .source import frames
@@ -62,3 +63,28 @@ class V2Tests(unittest.TestCase):
         changed = fit(gt, template, 42, camera=cam)
         np.testing.assert_allclose(original[0], changed[0])
         np.testing.assert_allclose(original[1][0][2], changed[1][0][2])
+
+    def test_ct_recovery_synthetic_templates(self):
+        rng = np.random.default_rng(0)
+        base = rng.uniform(-0.04, 0.04, size=(17, 8, 3))
+        cross = base * np.array([1.1, 0.9, 1.05])
+        rows = solve_recovery(base, cross, ref_length_mm=420.0, device="cpu", quick=True)
+        self.assertEqual(len(rows), 6)
+        self.assertEqual(sum(r["failed"] for r in rows), 0)
+        self.assertEqual({r["template_mode"] for r in rows}, {"same", "cross"})
+        self.assertEqual({r["yaw_deg"] for r in rows}, {-10, 0, 10})
+
+    def test_ct_recovery_leave_one_out(self):
+        t0 = np.tile(OCTANTS * np.array([0.04, 0.03, 0.05]), (17, 1, 1))
+        t1 = t0 * np.array([1.08, 0.94, 1.03])
+        t2 = t0 * np.array([0.93, 1.06, 0.97])
+        for tpl in (t0, t1, t2):
+            self.assertAlmostEqual(verify_octant_correspondence(tpl), 1.0)
+        rows = solve_leave_one_out([t0, t1, t2], [410.0, 440.0, 470.0], device="cpu", quick=True)
+        # 3 same + 6 cross = 9 pairs x 1 seed x 1 noise x 3 yaws = 27 rows
+        self.assertEqual(len(rows), 27)
+        self.assertEqual(sum(r["template_mode"] == "same" for r in rows), 9)
+        self.assertEqual(sum(r["template_mode"] == "cross" for r in rows), 18)
+        self.assertEqual(sum(r["failed"] for r in rows), 0)
+        summary = summarize_rows(rows)
+        self.assertTrue(all("axial_deg_sd" in s and "axial_deg_iqr" in s and "fail_rate" in s for s in summary))
