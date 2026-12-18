@@ -1,0 +1,14 @@
+{
+  "device": "cuda",
+  "torch": "2.5.1+cu121",
+  "rows": 36,
+  "gpu": "Tesla T4",
+  "python": "3.10.12",
+  "os": "Linux",
+  "cuda": "12.1",
+  "numpy": "2.2.6",
+  "scipy": "1.15.3",
+  "commit": "4d13567c7cf6a1ad471528cd912ef84d2772231c",
+  "dirty": false,
+  "failed": 0
+}
