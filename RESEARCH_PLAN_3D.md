@@ -18,6 +18,10 @@
 
 [來源檢查](https://github.com/anthonyqwo/synth-scoliosis-gait/tree/b32afb6/reports/a/GAP-01) 顯示 E12 即使統一二值外框，八個高度分帶仍能完全辨識來源。只使用軀幹附近三帶也達 93.96%。暫不擴大生成量，先進行預定的 E12 下游對照。
 
+### 密度投影實驗
+
+[CT-04](https://github.com/anthonyqwo/synth-scoliosis-gait/pull/29) 先用兩份模板比較遮罩對遮罩、密度對密度。[CT-05](https://github.com/anthonyqwo/synth-scoliosis-gait/pull/33) 改用五份模板、共同密度目標與從二維影像估計的初始姿態。450 組中各 180 組為跨模板密度與遮罩比較，另各 45 組同模板。跨模板中心誤差為 7.27 與 8.23 mm，旋轉誤差 10.04° 與 22.94°，軸向角誤差 5.56° 與 6.89°。所有條件均有可用解，但跨模板遮罩組有四個初始化失敗。使用平行投影和孤立椎體採樣，沒有肋骨、軟組織或散射，仍需以真實影像驗證。
+
 ## 1. 為什麼要修改方法
 
 以下為本次紀錄時已完成的 seed 0 結果。各組使用同一份官方 118 測試清單，共 749 筆序列。每批 8 個 ID，每個 ID 抽 4 段，每段 30 幀，訓練 20,000 步。資料來源為本機 `output/summary.csv` 與各組的 `eval_20000/metrics.json`。
