@@ -1,0 +1,23 @@
+{
+  "e16_frozen_e1": {
+    "n": 300,
+    "balanced_accuracy": 1.0,
+    "sd": 0.0,
+    "auc": 1.0,
+    "fold_bacc": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ]
+  },
+  "angle_frozen_e1": {
+    "n": 537,
+    "actors": 5,
+    "balanced_accuracy": 0.34378344034242914,
+    "actor_mean": 0.3385343260127135,
+    "actor_sd": 0.05596730339719013,
+    "macro_f1": 0.32985439150772145
+  }
+}

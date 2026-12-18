@@ -1,0 +1,86 @@
+[
+  {
+    "method": "E9",
+    "n": 537,
+    "zeroshot_bacc": 0.3333333333333333,
+    "nonneg_rate_neg": 0.0,
+    "nonneg_rate_neu": 0.0,
+    "nonneg_rate_pos": 0.0,
+    "mean_p_pos_neg": 0.3107755482196808,
+    "mean_p_pos_neu": 0.31092604994773865,
+    "mean_p_pos_pos": 0.31058377027511597,
+    "cm": "[[89, 0, 0], [224, 0, 0], [224, 0, 0]]"
+  },
+  {
+    "method": "E12",
+    "n": 537,
+    "zeroshot_bacc": 0.3333333333333333,
+    "nonneg_rate_neg": 0.0,
+    "nonneg_rate_neu": 0.0,
+    "nonneg_rate_pos": 0.0,
+    "mean_p_pos_neg": 0.31069549918174744,
+    "mean_p_pos_neu": 0.31096452474594116,
+    "mean_p_pos_pos": 0.3105292320251465,
+    "cm": "[[89, 0, 0], [224, 0, 0], [224, 0, 0]]"
+  },
+  {
+    "method": "E14",
+    "n": 537,
+    "zeroshot_bacc": 0.3333333333333333,
+    "nonneg_rate_neg": 0.0,
+    "nonneg_rate_neu": 0.0,
+    "nonneg_rate_pos": 0.0,
+    "mean_p_pos_neg": 0.3036176562309265,
+    "mean_p_pos_neu": 0.3037354052066803,
+    "mean_p_pos_pos": 0.30360111594200134,
+    "cm": "[[89, 0, 0], [224, 0, 0], [224, 0, 0]]"
+  },
+  {
+    "method": "E10_zero",
+    "n": 267,
+    "zeroshot_bacc": 0.33707865168539325,
+    "nonneg_rate_neg": 0.0,
+    "nonneg_rate_neu": 0.0,
+    "nonneg_rate_pos": 0.011235955056179775,
+    "mean_p_pos_neg": 0.31211861968040466,
+    "mean_p_pos_neu": 0.3108414113521576,
+    "mean_p_pos_pos": 0.3115745782852173,
+    "cm": "[[89, 0, 0], [89, 0, 0], [88, 0, 1]]"
+  },
+  {
+    "method": "E10_warp",
+    "n": 267,
+    "zeroshot_bacc": 0.33707865168539325,
+    "nonneg_rate_neg": 0.0,
+    "nonneg_rate_neu": 0.0,
+    "nonneg_rate_pos": 0.011235955056179775,
+    "mean_p_pos_neg": 0.31212756037712097,
+    "mean_p_pos_neu": 0.3108902871608734,
+    "mean_p_pos_pos": 0.3118930160999298,
+    "cm": "[[89, 0, 0], [89, 0, 0], [88, 0, 1]]"
+  },
+  {
+    "method": "HYB-01",
+    "n": 267,
+    "zeroshot_bacc": 0.33707865168539325,
+    "nonneg_rate_neg": 0.0,
+    "nonneg_rate_neu": 0.0,
+    "nonneg_rate_pos": 0.011235955056179775,
+    "mean_p_pos_neg": 0.3121268153190613,
+    "mean_p_pos_neu": 0.31098172068595886,
+    "mean_p_pos_pos": 0.31206268072128296,
+    "cm": "[[89, 0, 0], [89, 0, 0], [88, 0, 1]]"
+  },
+  {
+    "method": "HYB-02",
+    "n": 267,
+    "zeroshot_bacc": 0.33707865168539325,
+    "nonneg_rate_neg": 0.0,
+    "nonneg_rate_neu": 0.0,
+    "nonneg_rate_pos": 0.011235955056179775,
+    "mean_p_pos_neg": 0.3121545910835266,
+    "mean_p_pos_neu": 0.31119778752326965,
+    "mean_p_pos_pos": 0.3139907717704773,
+    "cm": "[[89, 0, 0], [89, 0, 0], [88, 0, 1]]"
+  }
+]
