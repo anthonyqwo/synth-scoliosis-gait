@@ -27,6 +27,10 @@
 | E3-02 | 新版必要對照 E3 seed 2，官方 118，20,000 步、749 筆 | B GPU | shiangyuhou | RUNNING | 2026-12-19 12:00 | 2026-12-21 23:00 | A | 2026-12-19 01:02 | `ab6da59`，2026-12-19 01:01 已於 T4 GPU 1 並行啟動（`prepare E3 --batch 8 4 --cache` + `run E3 --seeds 2` + `verify_real.py`），預計 2026-12-19 05:30 完成。 |
 | E2-01 | 新版必要對照 E2 seed 1，官方 118，20,000 步、749 筆 | B GPU | — | OPEN | 2026-12-19 12:00 | 2026-12-21 23:00 | A | 2026-12-19 00:21 | 有合法步態資料才認領。先核對既有執行的模型、批次、切分、種子與指標，符合即複核免重跑。否則 python pipeline.py prepare E2 --batch 8 4 --cache 後 python pipeline.py run E2 --seeds 1，用 python scripts/verify_real.py E2 --seed 1 複核，僅交匿名混淆矩陣、指標與環境。 |
 | E2-02 | 新版必要對照 E2 seed 2，官方 118，20,000 步、749 筆 | B GPU | — | OPEN | 2026-12-19 12:00 | 2026-12-21 23:00 | A | 2026-12-19 00:21 | 有合法步態資料才認領。先核對既有執行的模型、批次、切分、種子與指標，符合即複核免重跑。否則 python pipeline.py prepare E2 --batch 8 4 --cache 後 python pipeline.py run E2 --seeds 2，用 python scripts/verify_real.py E2 --seed 2 複核，僅交匿名混淆矩陣、指標與環境。 |
+| E12-01 | 三種子配對 E12 seed 1，20,000 步、749 筆 | A GPU | A | CLAIMED | 2026-12-19 01:15 | 2026-12-19 13:00 | A | 2026-12-19 01:15 | 依 E12-00、E12-01、E12-02、E9-02 順序串行，前一項驗證通過後 GAIT_RECOMPUTE=1，python pipeline.py run E12 --seeds 1，驗證並回報各類指標。 |
+| E12-02 | 三種子配對 E12 seed 2，20,000 步、749 筆 | A GPU | A | CLAIMED | 2026-12-19 01:15 | 2026-12-19 19:00 | A | 2026-12-19 01:15 | 依 E12-00、E12-01、E12-02、E9-02 順序串行，前一項驗證通過後 GAIT_RECOMPUTE=1，python pipeline.py run E12 --seeds 2，驗證並回報各類指標。 |
+| E9-02 | 三種子配對 E9 seed 2，20,000 步、749 筆 | A GPU | A | CLAIMED | 2026-12-19 01:15 | 2026-12-20 03:00 | A | 2026-12-19 01:15 | 依 E12-00、E12-01、E12-02、E9-02 順序串行，前一項驗證通過後 GAIT_RECOMPUTE=1，python pipeline.py run E9 --seeds 2，驗證並回報各類指標。 |
+| REP-01 | 官方 118 配對彙總、混淆矩陣、樣本標準差與逐種子差值 | A CPU | A | RUNNING | 2026-12-19 01:15 | 2026-12-21 23:30 | A | 2026-12-19 01:15 | 從 9982489 開發 python -m research.downstream。01:15 開始，收齊所有種子後定稿。對照缺值不補零，分開顯示可比較種子與歷史快照。 |
 
 ## 認領與交接
 
