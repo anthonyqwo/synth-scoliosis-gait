@@ -10,7 +10,7 @@
 | CPU-01 | E11／E12 幾何基準，24 列及環境檔 | B CPU | shiangyuhou | DONE | 2026-12-19 10:00 | 2026-12-19 18:00 | A | 2026-12-18 20:02 | 已合併 [PR #6](https://github.com/anthonyqwo/synth-scoliosis-gait/pull/6)（`5e25097`，24 列，0 失敗，`reports/b/e11-19f9393/`） |
 | CAM-01 | 擴充 CPU 偏航試驗，72 列，0° 回歸檢查 | B CPU | shiangyuhou | DONE | 2026-12-19 18:00 | 2026-12-20 20:00 | A | 2026-12-18 20:02 | 已合併 [PR #9](https://github.com/anthonyqwo/synth-scoliosis-gait/pull/9)（`bbe4622`，72 列，0 失敗，11/11 測試通過，`reports/b/CAM-01-f818a54/`） |
 | SKEL-01 | V2.0 SKEL v1.1 脊椎與胸廓控制力量化（零變形、單節／雙段彎曲、C/S 型曲線擬合上限與體表反應） | B CPU/GPU | shiangyuhou | REVIEW | 2026-12-19 12:00 | 2026-12-19 20:00 | A | 2026-12-18 20:06 | [PR #12](https://github.com/anthonyqwo/synth-scoliosis-gait/pull/12)（33 列控制掃描 + 535 條 AASCE 彙總，0 失敗，12/12 測試通過，`reports/b/SKEL-01-b7e10b4/`） |
-| GEO-01 | V2.1 VerSe 2020 真實 17 節（T1–L5）CT 模板清冊與幾何檢查（覆蓋、間距、骨長、自然側彎角與合格篩選） | B CPU | shiangyuhou | CLAIMED | 2026-12-19 12:00 | 2026-12-19 20:00 | A | 2026-12-18 20:16 | 預計 2026-12-18 20:18 開跑；僅需本機私有 VerSe 2020 8 份無骨折候選 CT，產出模板清冊與環境檔至 `reports/b/GEO-01-<短commit>/` |
+| GEO-01 | V2.1 VerSe 2020 真實 17 節（T1–L5）CT 模板清冊與幾何檢查（覆蓋、間距、骨長、自然側彎角與合格篩選） | B CPU | shiangyuhou | REVIEW | 2026-12-19 12:00 | 2026-12-19 20:00 | A | 2026-12-18 20:22 | [PR #15](https://github.com/anthonyqwo/synth-scoliosis-gait/pull/15)（8 份全無骨折、8/8 完整 T1–L5、5/8 合格近正常模板，0 失敗，`reports/b/GEO-01-a860b2c/`） |
 
 ## 認領與交接
 
