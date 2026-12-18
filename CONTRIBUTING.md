@@ -1,12 +1,12 @@
 # 提交與審查規範
 
-先看 [任務分工](TEAM.md)。一個分支對應一個問題。A 管整合與來源驗證，B 管幾何與模擬。共用設定、資料格式與依賴若需改動，先在 PR 說明相容性。
+先到 [任務表](TASKS.md) 認領，確認 main 已記錄你的名字再啟動工作。指派建議不算認領。每個新任務必須填認領截止、完成期限、接手人及驗收方式。提交與 PR 請帶任務 ID，例如 `results(e12): GPU-01 compare three yaw angles`。一個分支對應一個問題。A 管整合與來源驗證，B 管幾何與模擬。共用設定、資料格式與依賴若需改動，先在 PR 說明相容性。
 
 ## Git 流程
 
 1. 開始前確認 `git status --short`，保留自己的未提交修改。在乾淨工作目錄執行 `git switch main`、`git pull --ff-only`、`git switch -c b/e12-camera`。A 用 `a/任務名`，B 用 `b/任務名`。
-2. 明列檔案路徑加入暫存區。檢查 `git diff --cached --name-status`、`git diff --cached` 和 `git diff --cached --check`。不要直接推 main、強推共享分支或用 `git add -f` 繞過忽略規則。
-3. 訊息格式為 `類型(實驗): 動作與目的`。類型用 feat、fix、test、results、docs 或 chore。例如 `test(e12): verify zero yaw against baseline`。實作與實驗結果分成不同 commit。
+2. 明列檔案路徑加入暫存區。檢查 `git diff --cached --name-status`、`git diff --cached` 和 `git diff --cached --check`。程式與結果走 PR。A 可直接同步只改 TASKS.md 的狀態提交，若推送衝突應重新核對認領人。禁止強推共享分支或用 `git add -f` 繞過忽略規則。
+3. 訊息格式為 `類型(實驗): 任務ID 動作與目的`。類型用 feat、fix、test、results、docs 或 chore。例如 `test(e12): CAM-01 verify zero yaw against baseline`。實作與實驗結果分成不同 commit。
 4. `git push -u origin HEAD` 後建立 draft PR。附重現指令、版本、驗收結果與限制，請另一人審查。確認沒有資料外洩、測試通過且討論已解決，再 squash merge。以上為團隊約定，不代表 GitHub 已啟用分支保護。
 
 ## 實驗與測試

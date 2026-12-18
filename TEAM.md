@@ -7,7 +7,32 @@
 | A 主機／專案負責人 | 驗證 E9，完成 E10 剪影變形和 E16 來源辨識 | 用固定分折比較輪廓、凍結 E1、零變形及角度訊號。收到 B 的姿態格式後執行體表轉移 | 負責 `research/warp.py`、`source.py`、`frozen.py`、`signal.py`、`transfer.py`、訓練與整合。提交彙總至 `reports/a/` |
 | B 隊友／第二台電腦 | 依下方指令獨立驗證 E11／E12，先交付 24 列模擬結果 | 增加投影角度與幾何失配試驗，整理各條件的失敗率與誤差。若有合法 AASCE 標註再跑保留角點 | 負責 `research/register.py`、`bench_geometry.py` 和幾何測試。提交彙總至 `reports/b/` |
 
-## B 的第一個任務，乾淨電腦也能跑
+先依 [任務表](TASKS.md) 分別認領。B 有 GPU 時優先 GPU-01。CPU-01 可同時在另一個終端執行。兩項只共享程式，不共用輸出。下列模擬都不會啟動舊版步態訓練。
+
+## GPU-01
+
+使用 Python 3.10 和 NVIDIA GPU。從最新 main 建立 `b/e12-gpu`，若已經 clone 則跳過前兩行。依照 [PyTorch 官方安裝選擇器](https://pytorch.org/get-started/locally/) 選相容的 CUDA wheel，以下以主機的 cu126 作示例。
+
+```powershell
+git clone https://github.com/anthonyqwo/synth-scoliosis-gait.git
+Set-Location synth-scoliosis-gait
+git switch -c b/e12-gpu
+py -3.10 -m venv .venv-geometry
+$py = ".\.venv-geometry\Scripts\python.exe"
+& $py -m pip install -r requirements-geometry.txt
+& $py -m pip install torch --index-url https://download.pytorch.org/whl/cu126
+& $py -c "import torch; print(torch.__version__, torch.cuda.is_available()); print(torch.cuda.get_device_name(0))"
+& $py -m research.gpu_pose --device cuda --quick
+& $py -m research.gpu_pose --device cuda
+Get-Content output/v2/gpu_pose/environment.json
+Import-Csv output/v2/gpu_pose/results.csv | Group-Object yaw_deg
+```
+
+快速版 3 列，完整版 36 列。三個 seed × 兩種模板 × 兩種雜訊 × 三個已知相機角度，每角度 12 列。每例 10 個初始化並行、600 步 Adam。驗收要求 environment.json 內 device 為 cuda、GPU 名稱存在，保留所有失敗列。這是合成幾何投影，沒有患者資料。與 CPU-01 的最佳化器及損失項不同，不能把分數差當作硬體差異。CPU 除錯可用 `--device cpu`，不能充當 GPU 驗收。
+
+回傳時把 `output/v2/gpu_pose/` 的 results.csv、environment.json 複製到 `reports/b/GPU-01-<短commit>/`，提交 `results(e12): GPU-01 report camera sweep`，在 PR 寫明各角度平均誤差和失敗數。A 接手時路徑改為 reports/a/。不要求上傳任何模型、影像或環境目錄。
+
+## CPU-01
 
 使用 Git、Python 3.10 和一般 CPU 即可，無需 OpenGait submodule、PyTorch、顯卡、CT、X 光、SMPL-X 或 AMASS。直接在 PowerShell 執行。已 clone 者從專案根目錄執行 `git switch main` 和 `git pull --ff-only`，跳過前兩行。
 
@@ -43,13 +68,15 @@ Copy-Item output/v2/geometry_bench/results.csv,output/v2/geometry_bench/environm
 git add -- $dest
 git diff --cached --stat
 git diff --cached --check
-git commit -m "results(e11): reproduce paired geometry benchmark on host B"
+git commit -m "results(e11): CPU-01 reproduce paired geometry benchmark on host B"
 git push -u origin b/e11-reproduce
 ```
 
 到 GitHub 開 draft PR，base 選 main，請 A 複核。若沒有 push 權限，請由 A 加入協作者。不要傳帳密或私有資料。
 
-### B 的第二個任務
+## CAM-01
+
+PR 標題用 `feat(e12): CAM-01 compare camera yaw against baseline`。這是開發任務，需一併提交新選項的執行指令及回歸測試。
 
 第一份結果合併後從最新 main 建立 `b/e12-camera`。加入相機偏航 −10°、0°、+10° 的獨立選項。全域相機變換與局部旋轉分開，記錄相機是否已知。保持預設 24 列及其基準不變；新選項另存 72 列，檢查 0° 與原基準一致。把三維誤差、投影誤差及失敗數依角度並列。若尚未有授權 CT，不用等待，先完成幾何測試。
 
