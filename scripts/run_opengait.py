@@ -147,6 +147,13 @@ def main():
     from synthgait.metrics import install_evaluator
     from synthgait.extensions import install
     install()
+    if os.environ.get('GAIT_RECOMPUTE') == '1' and 'train' in passthrough:
+        if cfg['model_cfg']['backbone_cfg']['type'] != 'ResNet9':
+            raise ValueError('GAIT_RECOMPUTE only supports ResNet9')
+        from modeling.backbones.resnet import ResNet9
+        from synthgait.recompute import install as enable_recompute
+        enable_recompute(ResNet9)
+        print('ResNet9 activation recomputation enabled',flush=True)
     ev = cfg["evaluator_cfg"]
     folder = ROOT / "output" / data["dataset_name"] / cfg["model_cfg"]["model"] / ev["save_name"]
     if args.features:

@@ -102,3 +102,18 @@ python -m research.signal --hybrid
 ```
 
 比較原有 zero、warp 與 hybrid 的三類平衡準確率，並報告 E16 真實與變形來源分類。來源配對及分折沿用 E10。衍生資料不與其原始人物當作不同身分共同訓練。
+## MEM-01 顯存受限時的訓練選項
+
+保持每批 8 個 ID、每人 4 段、每段 30 幀。選用分段重算時，ResNet9 反向傳播重新計算中間激活值，重算使用獨立的 BatchNorm 緩衝區以免重複更新。預設關閉，僅對訓練生效。測試命令檢查相同種子的骨幹輸出、損失、梯度及狀態，峰值只計算骨幹測試的 PyTorch 配置量。
+
+```powershell
+python -m research.check_memory
+# 確認沒有其他 GPU 工作後才比較峰值
+python -m research.check_memory --device cuda --full
+# 只在前述測試成功且需要節省顯存時，於目前終端啟用
+$env:GAIT_RECOMPUTE="1"
+# 在此執行已認領的訓練命令，並在結果註明重算狀態
+Remove-Item Env:GAIT_RECOMPUTE
+```
+
+此模式有額外運算成本。若訓練途中改用 checkpoint 恢復，記錄恢復步數與中斷原因。既有 checkpoint 包含模型、最佳化器和學習率排程器，未保留所有隨機抽樣及混合精度縮放器狀態，續跑軌跡可能不同。
