@@ -13,7 +13,7 @@
 | GEO-01 | V2.1 VerSe 2020 真實 17 節（T1–L5）CT 模板清冊與幾何檢查（覆蓋、間距、骨長、自然側彎角與合格篩選） | B CPU | shiangyuhou | REVIEW | 2026-12-19 12:00 | 2026-12-19 20:00 | A | 2026-12-18 20:33 | **暫緩合併**。請 B 移除逐案 templates.csv、清理分支歷史，將逐案輸出留在 output，僅交分組彙總。另需與 #12 整合測試。[PR #15](https://github.com/anthonyqwo/synth-scoliosis-gait/pull/15)（8 份全無骨折、8/8 完整 T1–L5、5/8 合格近正常模板，0 失敗，`reports/b/GEO-01-a860b2c/`） |
 | E9-01 | 新版三種子對照 E9 seed 1，20,000 步與 749 筆驗證 | A GPU | A | RUNNING | 2026-12-18 20:30 | 2026-12-19 04:00 | A | 2026-12-18 20:30 | e2d8ad3，20:30 已啟動，預計 00:30 完成。 python pipeline.py run E9 --seeds 1，完成後 verify_real |
 | SYN-01 | E12 逐節姿態轉移及動態剪影，三類、翻面與跨幀檢查 | A CPU | A | RUNNING | 2026-12-18 20:30 | 2026-12-19 09:00 | A | 2026-12-18 20:30 | 20:30 從 e2d8ad3 開發，預計 02:00 完成。 python -m research.generate，僅使用本機授權資料 |
-| CT-02 | VerSe 已知姿態回復，保留獨立模板，至少 3 個 seed 與 3 個偏航角 | B GPU | — | OPEN | 2026-12-19 10:00 | 2026-12-20 16:00 | A | 2026-12-18 20:30 | 接 GEO-01，開發 python -m research.ct_recovery。真實椎骨遮罩投影，同模板與跨模板比較，回報中心 mm、旋轉與軸向角、保留點及失敗數。僅交匿名分組統計，不交 CT 或個案 ID。A 無私有 CT 時需先取得授權資料 |
+| CT-02 | VerSe 已知姿態回復，保留獨立模板，至少 3 個 seed 與 3 個偏航角 | B GPU | shiangyuhou | CLAIMED | 2026-12-19 10:00 | 2026-12-20 16:00 | A | 2026-12-18 20:33 | 預計 2026-12-18 20:35 開跑；接 GEO-01，開發 `python -m research.ct_recovery`（Tesla T4 CUDA，真實 VerSe 遮罩投影，同模板與跨模板比較，僅交匿名分組統計） |
 
 ## 認領與交接
 
