@@ -1,10 +1,10 @@
 # 兩人分工與執行手冊
 
-目前只讓舊版 E9 完成。兩台電腦可同時工作，不要啟動舊版整批訓練。下一次合併以能重現、知道誤差來自哪裡為目標。
+E9 已完成訓練與驗證。兩台電腦可同時工作，不要啟動舊版整批訓練。下一次合併以能重現、知道誤差來自哪裡為目標。
 
 | 負責人 | 先做 | 接著做 | 交付與檔案範圍 |
 |---|---|---|---|
-| A 主機／專案負責人 | 驗證 E9，完成 E10 剪影變形和 E16 來源辨識 | 用固定分折比較輪廓、凍結 E1、零變形及角度訊號。收到 B 的姿態格式後執行體表轉移 | 負責 `research/warp.py`、`source.py`、`frozen.py`、`signal.py`、`transfer.py`、訓練與整合。提交彙總至 `reports/a/` |
+| A 主機／專案負責人 | 已驗證 E9，完成 E10 剪影變形和 E16 來源辨識原型 | 用固定分折比較輪廓、凍結 E1、零變形及角度訊號。收到 B 的姿態格式後執行體表轉移 | 負責 `research/warp.py`、`source.py`、`frozen.py`、`signal.py`、`transfer.py`、訓練與整合。提交彙總至 `reports/a/` |
 | B 隊友／第二台電腦 | 依下方指令獨立驗證 E11／E12，先交付 24 列模擬結果 | 增加投影角度與幾何失配試驗，整理各條件的失敗率與誤差。若有合法 AASCE 標註再跑保留角點 | 負責 `research/register.py`、`bench_geometry.py` 和幾何測試。提交彙總至 `reports/b/` |
 
 先依 [任務表](TASKS.md) 分別認領。B 有 GPU 時優先 GPU-01。CPU-01 可同時在另一個終端執行。兩項只共享程式，不共用輸出。下列模擬都不會啟動舊版步態訓練。
@@ -84,7 +84,7 @@ PR 標題用 `feat(e12): CAM-01 compare camera yaw against baseline`。這是開
 
 ## A 的執行順序與交接
 
-1. 依 [新版研究指南](research/README.md) 執行 E10、E11、E16。E9 結束後用 `& $py scripts/verify_real.py E9 --seed 0` 檢查 749 筆預測。不要重送執行中的工作。
+1. 依 [新版研究指南](research/README.md) 執行 E10、E11、E16。如需複核 E9，可用 `& $py scripts/verify_real.py E9 --seed 0` 檢查 749 筆預測。不要重送執行中的工作。
 2. 先跑完 `& $py -m research.frozen` 再跑 `& $py -m research.signal`，核對配對樣本和分折。凍結特徵曾看過部分同一批訓練人物，列作輔助證據。僅報告彙總。
 3. B 負責維持 `full_landmarks.npz` 的 pose_parameters 為 N×17×6，T1 到 L5，前三欄為按脊椎長度正規化的 XYZ，後三欄為 SciPy xyz 弧度，另有 invalid 遮罩。這是本機介面。A 合併後在本機重建，執行 `& $py -m research.transfer`，不經 Git 搬動個案資料。
 4. A 與 B 共同看 E16 來源差異、角度訊號和幾何誤差，再決定是否擴大生成。未確認前不排新版整批 GPU 訓練。
