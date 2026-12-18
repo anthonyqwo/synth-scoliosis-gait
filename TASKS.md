@@ -19,7 +19,7 @@
 | SRC-02 | E12 對照 E9，E16 來源分類與幾何品質彙總 | A CPU | A | REVIEW | 2026-12-18 20:37 | 2026-12-19 09:00 | A | 2026-12-18 21:23 | [PR #23](https://github.com/anthonyqwo/synth-scoliosis-gait/pull/23) 27a51f7，E12 共 537 段，凍結 E1 來源 100%，三類 34.47%。 |
 | HYB-01 | E13/E14 以三維姿態引導真實步態變形，檢查來源及角度訊號 | A CPU | A | REVIEW | 2026-12-18 20:59 | 2026-12-19 12:00 | A | 2026-12-18 21:23 | [PR #23](https://github.com/anthonyqwo/synth-scoliosis-gait/pull/23) 27a51f7，267 段，凍結 E1 來源 68.70%，三類 30.71%。 |
 | E12-00 | E12 seed 0 下游來源平衡比較，20,000 步與 749 筆評估 | A GPU | A | CLAIMED | 2026-12-18 20:59 | 2026-12-19 08:00 | A | 2026-12-18 20:59 | E9-01 完成且 GPU 可用後 python pipeline.py run E12 --seeds 0，驗證後回報，維持 537 段不擴量 |
-| GAP-01 | E14 來源差異定位，配平 E12 與真實訓練序列 | A CPU | A | RUNNING | 2026-12-18 21:23 | 2026-12-19 03:00 | A | 2026-12-18 21:23 | 21:23 從 27a51f7 開發 python -m research.gap，預計 22:00。固定五折，逐組檢查灰階、輪廓與跨幀特徵，記錄分組指標 |
+| GAP-01 | E14 來源差異定位，配平 E12 與真實訓練序列 | A CPU | A | REVIEW | 2026-12-18 21:23 | 2026-12-19 03:00 | A | 2026-12-18 21:25 | [PR #24](https://github.com/anthonyqwo/synth-scoliosis-gait/pull/24)，兩組各 11 項。E12 統一外框後分帶來源平衡準確率 100% |
 
 ## 認領與交接
 
