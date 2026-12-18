@@ -1,5 +1,7 @@
 import unittest
 import numpy as np
+from scipy.spatial.transform import Rotation
+from .bench_geometry import evaluate
 from .register import KEEP, fit, pose
 from .warp import transform,alignment
 from .source import frames
@@ -34,3 +36,29 @@ class V2Tests(unittest.TestCase):
             self.assertEqual(frames(np.zeros((n,64,64))).shape,(30,64,44))
         with self.assertRaises(ValueError):
             alignment(np.zeros((300,64,64)),np.zeros((299,17,3)))
+
+    def test_camera_yaw_zero_matches_baseline(self):
+        base = list(evaluate(0, False, False))
+        zero = list(evaluate(0, False, False, yaw_deg=0, camera_known=True))
+        self.assertEqual(len(base), 2)
+        self.assertEqual(len(zero), 2)
+        for b_row, z_row in zip(base, zero):
+            self.assertEqual(z_row['yaw_deg'], 0)
+            self.assertEqual(z_row['camera_known'], 1)
+            self.assertEqual(b_row['model'], z_row['model'])
+            self.assertEqual(b_row['failed'], z_row['failed'])
+            self.assertEqual(b_row['failed_starts'], z_row['failed_starts'])
+            for key in ('cost', 'held_pct', 'center_mm', 'rotation_deg', 'axial_deg'):
+                self.assertAlmostEqual(b_row[key], z_row[key], places=12)
+
+    def test_camera_yaw_holdout_invariance(self):
+        ctrl = np.zeros((9, 6))
+        ctrl[:, 1] = np.linspace(1, 0, 9)
+        template = np.tile([[[-.03, .02, 0], [.03, .02, 0], [.03, -.02, 0], [-.03, -.02, 0]]], (17, 1, 1))
+        cam = Rotation.from_euler('y', 10, degrees=True).as_matrix()
+        gt = pose(ctrl, template, camera=cam)[2]
+        original = fit(gt, template, 42, camera=cam)
+        gt[~KEEP] = 1000
+        changed = fit(gt, template, 42, camera=cam)
+        np.testing.assert_allclose(original[0], changed[0])
+        np.testing.assert_allclose(original[1][0][2], changed[1][0][2])
