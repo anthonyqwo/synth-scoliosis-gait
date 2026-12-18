@@ -117,3 +117,9 @@ Remove-Item Env:GAIT_RECOMPUTE
 ```
 
 此模式有額外運算成本。若訓練途中改用 checkpoint 恢復，記錄恢復步數與中斷原因。既有 checkpoint 包含模型、最佳化器和學習率排程器，未保留所有隨機抽樣及混合精度縮放器狀態，續跑軌跡可能不同。
+
+## REP-01 下游比較
+
+在專案根目錄執行 `python -m unittest -q research.test_downstream` 與 `python -m research.downstream`。只納入 20,000 步的官方 118 結果，每個模型和 seed 檢查 749 筆、陰性 204、中性 126、陽性 419。可用 `--peer PATH` 加入已確認相同協定的 E2 和 E3 隊友彙總，檔案為 JSON 陣列，每筆包含 model、seed、classes、confusion_matrix。類別順序 negative、neutral、positive，列為真實，欄為預測。相同實驗與種子不得混用兩份結果。
+
+output/v2/downstream 內 runs.csv 列出每次結果與混淆矩陣，summary.csv 是平均與樣本標準差，paired_pp.csv 只列相同種子的 E12 減基準百分點差。少於兩個種子不計標準差。scores.png 與 confusion.png 用於報告。標示每組已有種子及機器差異，勿將歷史快照混入同一次實驗。
