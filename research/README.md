@@ -73,7 +73,8 @@ python -m research.generate
 python scripts/verify_real.py E12 --data-only
 python -m research.paired_quality
 python -m research.source E12
-python -m research.frozen --methods E12
+python -m research.frozen --methods E9 E12
+python -m research.angle_probe
 ```
 
 E9 的 537 筆合成序列來自 445 條曲線。每條做 10 次初始化，按有效性及擬合成本選取候選姿態。所有角點都參與生成，這裡的重投影誤差只描述擬合程度。保留角點精度須另用 register 評估。三維推估沿用解析矩形模板，深度和軸向角存在多解，尚未加入 CT 密度或整張 X 光。
@@ -83,3 +84,5 @@ E9 的 537 筆合成序列來自 445 條曲線。每條做 10 次初始化，按
 依 E9 的指定角度縮放側向位移和旋轉，將候選姿態沿弧長轉移至 SMPL-X，網格翻面時逐步降低體表旋轉增益。標籤取自變形前設定的目標，驗收角度是縮放後椎體投影角，不能當作體表回量或診斷。記錄每次翻面數、實際增益與相鄰幀灰度差，排除前後視角交界。正背面分段渲染仍未模擬連續轉身。
 
 配準期間可用 `python -m research.generate --partial` 試跑，未完成清單在 failed.json。完整生成需 89 筆陰性、224 筆中性、224 筆陽性。檢查 E16 及任務表後，僅對已認領的 seed 執行 `python pipeline.py run E12 --seeds 0`，再用 `python scripts/verify_real.py E12 --seed 0` 複核。E12 不包含在舊版 all 批次。
+
+角度探測使用 537 段合成序列，每折保留一名 AMASS 動作者，從建模端剔除與該折重複的曲線。類別加權邏輯迴歸只讀取輪廓或凍結 E1 特徵，不讀取幾何參數。分開報告全體與動作者平均平衡準確率。
