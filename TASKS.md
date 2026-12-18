@@ -22,7 +22,7 @@
 | GAP-01 | E14 來源差異定位，配平 E12 與真實訓練序列 | A CPU | A | REVIEW | 2026-12-18 21:23 | 2026-12-19 03:00 | A | 2026-12-18 21:25 | [PR #24](https://github.com/anthonyqwo/synth-scoliosis-gait/pull/24)，兩組各 11 項。E12 統一外框後分帶來源平衡準確率 100% |
 | CT-04 | V2.2 CT 密度投影與已知姿態回復，與遮罩投影比較 | B GPU | shiangyuhou | REVIEW | 2026-12-19 12:00 | 2026-12-21 20:00 | A | 2026-12-18 23:44 | [PR #29](https://github.com/anthonyqwo/synth-scoliosis-gait/pull/29)（Tesla T4，36 組固定初始化比較，0 失敗，總耗時 80.9s；跨模板軸向誤差 DRR 4.32°±1.91° 優於遮罩 5.41°±2.76°，6/6 測試通過，僅交匿名分組 `summary.csv` 與環境檔，`reports/b/CT-04-0952cec/`） |
 | MEM-01 | 保持 8×4 批次與 30 幀的低顯存模式 | A CPU/GPU | A | RUNNING | 2026-12-18 23:48 | 2026-12-19 06:00 | A | 2026-12-18 23:48 | 從 b32afb6 開發分段重算。比對損失、梯度、BN 狀態，GPU 空閒時比較峰值。預計 E12-00 前驗證 |
-| CT-05 | 五模板配對重驗 CT 密度投影與遮罩 | B GPU | shiangyuhou | CLAIMED | 2026-12-19 12:00 | 2026-12-21 23:00 | A | 2026-12-19 00:04 | 預計 2026-12-19 00:15 開跑；接 CT-04 擴充 python -m research.drr_recovery --leave-one-out，5 同模板與 20 有序跨模板、3 種子、3 偏航、2 損失共 450 組。固定目標密度影像，區分遮罩與密度模型，檢查初始化無真值洩漏，分組回報中心、旋轉、軸向誤差及失敗。僅匿名統計 |
+| CT-05 | 五模板配對重驗 CT 密度投影與遮罩 | B GPU | shiangyuhou | REVIEW | 2026-12-19 12:00 | 2026-12-21 23:00 | A | 2026-12-19 00:11 | [PR #33](https://github.com/anthonyqwo/synth-scoliosis-gait/pull/33)（Tesla T4，`ce709c8`，`dirty: false`，5 同模板+20 有序跨模板共 450 組，0 失敗，86.26s；固定目標密度影像且 2D 影像無真值洩漏初始化；同模板軸向 DRR 0.001° vs 遮罩 4.76°、跨模板旋轉 DRR 10.04°±2.91° vs 遮罩 22.94°±12.98°、跨模板軸向 DRR 5.56°±2.53° vs 遮罩 6.89°±3.75°；7/7 測試通過，僅交匿名 `summary.csv` 與環境檔，`reports/b/CT-05-ce709c8/`） |
 
 ## 認領與交接
 
