@@ -1,0 +1,41 @@
+{
+  "summary": {
+    "template_n": 428,
+    "test_n": 107,
+    "failed": 0,
+    "held_levels": [
+      4,
+      8,
+      12,
+      15
+    ],
+    "center_pct": 0.8098889134484397,
+    "corner_pct": 0.8122448675757545,
+    "simulation_failures": 0
+  },
+  "test_aggregate": {
+    "center_pct_mean": 0.8098889134484397,
+    "center_pct_sd": 0.19330791390129112,
+    "corner_pct_mean": 0.8122448675757545,
+    "corner_pct_sd": 0.1995343637138941,
+    "fit_pct_mean": 0.7185675836144539,
+    "source_cobb_mean": 39.341736275616,
+    "projected_cobb_mean": 38.40441676980519
+  },
+  "simulation_aggregate": {
+    "starts": 10,
+    "invalid_starts": 0,
+    "best": {
+      "invalid": false,
+      "cost": 1.9547824127226245,
+      "held_pct": 0.050428450740349226,
+      "center_mm": 5.975320654471168,
+      "rotation_deg": 8.774935321860283,
+      "axial_deg": 8.220113627242375
+    },
+    "mean_held_pct": 0.054860087492797895,
+    "mean_center_mm": 5.975321159752876,
+    "mean_rotation_deg": 9.560112928584147,
+    "mean_axial_deg": 9.05138290133484
+  }
+}
