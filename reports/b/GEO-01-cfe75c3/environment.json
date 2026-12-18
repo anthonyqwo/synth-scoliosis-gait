@@ -1,0 +1,14 @@
+{
+  "commit": "cfe75c3497e00bbbf2b8434fa8747c1485c12fe4",
+  "dirty": false,
+  "python": "3.10.12",
+  "os": "Linux",
+  "numpy": "2.2.6",
+  "scipy": "1.15.3",
+  "nibabel": "5.4.2",
+  "n_scanned": 8,
+  "n_complete_t1_l5": 8,
+  "n_qualified_near_normal": 5,
+  "max_coronal_cobb_deg": 10.0,
+  "failed": 0
+}
