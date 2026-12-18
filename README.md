@@ -1,8 +1,12 @@
 # X 光引導的三維脊椎配準與合成步態驗證
 
-**最新計畫（2026-12-18）**　E9 已完成 20,000 步與 749 筆驗證，其餘舊版訓練繼續暫緩。新版先驗證兩件事：能否從投影估出合理的三維姿態，以及模型能否從步態辨識彎曲程度。首輪 GPU 與 CPU 驗證已合併。主機正執行 [SYN-01 配對三維步態生成](https://github.com/anthonyqwo/synth-scoliosis-gait/pull/19) 和新版成對比較所需的 E9 seed 1。最新認領與審查狀態見[任務表](TASKS.md)。
+**最新計畫（2026-12-18）**　E9 已完成 20,000 步與 749 筆驗證，其餘舊版訓練繼續暫緩。新版先驗證兩件事：能否從投影估出合理的三維姿態，以及模型能否從步態辨識彎曲程度。首輪 GPU 與 CPU 驗證已合併。[SYN-01](https://github.com/anthonyqwo/synth-scoliosis-gait/pull/19) 已生成 537 段，另完成 267 段真實步態變形。E9 seed 1 執行中，之後接 E12 seed 0。最新認領與審查狀態見[任務表](TASKS.md)。
 
 [完整研究計畫](RESEARCH_PLAN_3D.md) · [新舊方法比較、數據與重現指令](research/README.md) · [任務表](TASKS.md) · [雙機操作手冊](TEAM.md) · [提交規範](CONTRIBUTING.md)
+
+## 最新驗證結果
+
+[配對品質圖、來源與類別比較表](https://github.com/anthonyqwo/synth-scoliosis-gait/tree/27a51f7/reports/a/SRC-02) 取自訓練資料。E12 凍結 E1 來源辨識仍達 100%，指定彎曲三類的平衡準確率為 34.47%。真實步態搭配三維姿態的 HYB-01 分別為 68.70% 與 30.71%。兩大組的動作者與樣本不同。優先調查來源差異，維持固定規模驗證，不擴充合成量。
 
 ## 為什麼改方法
 
