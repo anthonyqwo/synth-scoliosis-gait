@@ -2,6 +2,7 @@ import unittest
 import numpy as np
 from scipy.spatial.transform import Rotation
 from .bench_geometry import evaluate
+from .ct_recovery import solve_recovery
 from .register import KEEP, fit, pose
 from .warp import transform,alignment
 from .source import frames
@@ -62,3 +63,13 @@ class V2Tests(unittest.TestCase):
         changed = fit(gt, template, 42, camera=cam)
         np.testing.assert_allclose(original[0], changed[0])
         np.testing.assert_allclose(original[1][0][2], changed[1][0][2])
+
+    def test_ct_recovery_synthetic_templates(self):
+        rng = np.random.default_rng(0)
+        base = rng.uniform(-0.04, 0.04, size=(17, 8, 3))
+        cross = base * np.array([1.1, 0.9, 1.05])
+        rows = solve_recovery(base, cross, ref_length_mm=420.0, device="cpu", quick=True)
+        self.assertEqual(len(rows), 6)
+        self.assertEqual(sum(r["failed"] for r in rows), 0)
+        self.assertEqual({r["template_mode"] for r in rows}, {"same", "cross"})
+        self.assertEqual({r["yaw_deg"] for r in rows}, {-10, 0, 10})
