@@ -1,0 +1,25 @@
+{
+  "commit": "b7e10b4b0963aa9ff5aea9688bc72edfd2b36e03",
+  "dirty": false,
+  "python": "3.10.12",
+  "os": "Linux",
+  "torch": "2.5.1+cu121",
+  "numpy": "2.2.6",
+  "scipy": "1.15.3",
+  "gender": "male",
+  "skel_num_q_params": 46,
+  "skel_native_spine_dofs": [
+    "lumbar_bending",
+    "lumbar_extension",
+    "lumbar_twist",
+    "thorax_bending",
+    "thorax_extension",
+    "thorax_twist"
+  ],
+  "lumbar_frac": 0.3125,
+  "reference_length_mm": 400.0,
+  "control_sweep_rows": 33,
+  "aasce_curves_evaluated": 535,
+  "aasce_summary_rows": 11,
+  "failed": 0
+}
