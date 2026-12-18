@@ -1,7 +1,17 @@
+import inspect
 import unittest
 import numpy as np
 from scipy.spatial.transform import Rotation
 from .bench_geometry import evaluate
+from .drr_recovery import (
+    DET_H,
+    DET_W,
+    estimate_initial_controls,
+    solve_drr_comparison,
+    solve_drr_leave_one_out,
+    summarize_drr,
+    verify_undeformed_projection,
+)
 from .register import KEEP, fit, pose
 from .warp import transform,alignment
 from .source import frames
@@ -62,3 +72,53 @@ class V2Tests(unittest.TestCase):
         changed = fit(gt, template, 42, camera=cam)
         np.testing.assert_allclose(original[0], changed[0])
         np.testing.assert_allclose(original[1][0][2], changed[1][0][2])
+
+    def test_drr_recovery_synthetic_comparison(self):
+        rng = np.random.default_rng(7)
+        pts0 = rng.uniform(-0.035, 0.035, size=(17, 64, 3)).astype(np.float32)
+        mu0 = rng.uniform(0.8, 2.2, size=(17, 64)).astype(np.float32)
+        pts1 = (pts0 * np.array([1.08, 0.94, 1.05], dtype=np.float32))
+        mu1 = np.clip(mu0 * 0.95 + 0.05, 0.5, 2.5).astype(np.float32)
+        chk = verify_undeformed_projection(pts0, mu0, device="cpu")
+        self.assertGreater(chk["fg_frac"], 0.05)
+        rows = solve_drr_comparison(pts0, mu0, 420.0, pts1, mu1, 450.0, device="cpu", quick=True)
+        # 1 seed x 2 modes x 3 yaws x 2 losses = 12 rows
+        self.assertEqual(len(rows), 12)
+        self.assertEqual({r["loss_type"] for r in rows}, {"mask", "density"})
+        self.assertEqual({r["template_mode"] for r in rows}, {"same", "cross"})
+        self.assertEqual(sum(r["failed"] for r in rows), 0)
+        summary = summarize_drr(rows)
+        self.assertTrue(all("img_ncc_mean" in s and "elapsed_sec_mean" in s for s in summary))
+
+    def test_drr_recovery_leave_one_out_and_no_gt_leakage(self):
+        # Verify initialization signature takes only 2D target image & known camera yaw (no GT ctrl)
+        sig_params = list(inspect.signature(estimate_initial_controls).parameters)
+        self.assertEqual(sig_params, ["target_img", "yaw_deg", "starts", "rng_seed"])
+
+        img_center = np.zeros((DET_H, DET_W), dtype=np.float32)
+        img_center[10:86, 28:36] = 1.0
+        img_right = np.zeros((DET_H, DET_W), dtype=np.float32)
+        img_right[10:86, 36:44] = 1.0
+        init_a = estimate_initial_controls(img_center, yaw_deg=0.0, starts=3, rng_seed=11)
+        init_b = estimate_initial_controls(img_center.copy(), yaw_deg=0.0, starts=3, rng_seed=11)
+        init_r = estimate_initial_controls(img_right, yaw_deg=0.0, starts=3, rng_seed=11)
+        np.testing.assert_array_equal(init_a, init_b)
+        self.assertGreater(float(init_r[0, :, 0].mean()), float(init_a[0, :, 0].mean()) + 0.05)
+
+        rng = np.random.default_rng(13)
+        base_pts = rng.uniform(-0.035, 0.035, size=(17, 64, 3)).astype(np.float32)
+        base_mu = rng.uniform(0.8, 2.2, size=(17, 64)).astype(np.float32)
+        templates = [
+            (base_pts, base_mu, 420.0),
+            (base_pts * np.array([1.06, 0.95, 1.04], dtype=np.float32), np.clip(base_mu * 0.95 + 0.05, 0.5, 2.5).astype(np.float32), 445.0),
+            (base_pts * np.array([0.94, 1.05, 0.96], dtype=np.float32), np.clip(base_mu * 1.05 - 0.05, 0.5, 2.5).astype(np.float32), 410.0),
+        ]
+        rows = solve_drr_leave_one_out(templates, device="cpu", quick=True)
+        # 3x3=9 ordered pairs (3 same + 6 cross) x 1 seed x 3 yaws x 2 losses = 54 rows
+        self.assertEqual(len(rows), 54)
+        self.assertEqual(sum(1 for r in rows if r["template_mode"] == "same"), 18)
+        self.assertEqual(sum(1 for r in rows if r["template_mode"] == "cross"), 36)
+        self.assertEqual(sum(r["failed"] for r in rows), 0)
+        summary = summarize_drr(rows)
+        self.assertEqual(len(summary), 16)
+        self.assertTrue(all("center_mm_mean" in s and "axial_deg_mean" in s and "fail_rate" in s for s in summary))
