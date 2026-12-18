@@ -31,15 +31,17 @@ def rectangle(data):
     return dims[:,None,:]*np.array([[-1,1,0],[1,1,0],[1,-1,0],[-1,-1,0]])/2
 
 
-def pose(ctrl,template):
+def pose(ctrl,template,camera=None):
     values=B@ctrl
     xyz=values[:,:3]
     rot=Rotation.from_euler('xyz',values[:,3:])
     cloud=xyz[:,None,:]+np.einsum('nij,nkj->nki',rot.as_matrix(),template)
+    if camera is not None:
+        cloud=cloud@camera.T
     return xyz,rot,cloud[:,:,:2]
 
 
-def fit(obs,template,seed,three=False,keep=KEEP):
+def fit(obs,template,seed,three=False,keep=KEEP,camera=None):
     # Enforce zero influence of held-out levels even during initialization.
     seen=obs[keep]
     centers=seen.mean(1)
@@ -49,7 +51,7 @@ def fit(obs,template,seed,three=False,keep=KEEP):
     ctrl=np.zeros((9,6))
     ctrl[:,:2]=c
     ctrl[:,5]=np.linalg.lstsq(B,tangent,rcond=None)[0]
-    baseline=pose(ctrl,template)[2]
+    baseline=pose(ctrl,template,camera=camera)[2]
     side=seen[:,[1,2]].mean(1)-seen[:,[0,3]].mean(1)
     tilt=np.arctan2(side[:,1],side[:,0])
     ctrl[:,5]=np.linalg.lstsq(B[keep],tilt,rcond=None)[0]
@@ -66,7 +68,7 @@ def fit(obs,template,seed,three=False,keep=KEEP):
             return v
         def fun(x):
             v=decode(x)
-            xyz,rot,pr=pose(v,template)
+            xyz,rot,pr=pose(v,template,camera=camera)
             tilt_err=(B[keep]@v[:,5]-tilt)/.12
             return np.r_[((pr[keep]-seen)/.004).ravel(),tilt_err,
                          (np.diff(v,n=2,axis=0)/[.04,.025,.02,.16,.3,.35]).ravel(),
@@ -74,7 +76,7 @@ def fit(obs,template,seed,three=False,keep=KEEP):
                          (np.linalg.norm(np.diff(xyz,axis=0),axis=1)-1/16)/.018]
         result=least_squares(fun,start[:,cols].ravel(),loss='soft_l1',max_nfev=70,ftol=1e-6)
         v=decode(result.x)
-        xyz,rot,pr=pose(v,template)
+        xyz,rot,pr=pose(v,template,camera=camera)
         gap=np.linalg.norm(np.diff(xyz,axis=0),axis=1)
         angles=(rot[1:]*rot[:-1].inv()).magnitude()
         valid=bool(result.success and gap.min()>.025 and gap.max()<.11 and angles.max()<.6)

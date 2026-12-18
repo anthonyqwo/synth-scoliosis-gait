@@ -1,0 +1,16 @@
+{
+  "commit": "f818a54e2af7dfc16f24a1daf95f9b16db9bbb58",
+  "dirty": false,
+  "python": "3.10.12",
+  "numpy": "2.2.6",
+  "scipy": "1.15.3",
+  "rows": 72,
+  "failed": 0,
+  "reference_length_mm": 400,
+  "camera_yaws": [
+    -10,
+    0,
+    10
+  ],
+  "camera_known": true
+}
