@@ -71,6 +71,7 @@ python -m unittest -q test_pipeline research.test_v2 research.test_spatial
 python -m research.fit_library
 python -m research.generate
 python scripts/verify_real.py E12 --data-only
+python -m research.paired_quality
 python -m research.source E12
 python -m research.frozen --methods E12
 ```

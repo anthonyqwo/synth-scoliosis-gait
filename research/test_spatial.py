@@ -36,3 +36,11 @@ class SpatialTests(unittest.TestCase):
             rows = samples('E12')
         load.assert_called_once_with('E12')
         self.assertEqual(rows[-1],('S_test',paths['S_test'],1,'motion-a','c','positive'))
+
+    def test_temporal_excludes_view_transition(self):
+        from .paired_quality import temporal
+        x = np.zeros((90,64,64),dtype=np.uint8)
+        x[45:] = 255
+        self.assertEqual(temporal(x),0)
+        x[1] = 255
+        self.assertAlmostEqual(temporal(x),2/88)
