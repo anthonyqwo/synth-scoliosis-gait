@@ -13,12 +13,19 @@ from scipy.spatial.transform import Rotation
 from synthgait.body import load_smplx
 from synthgait.curves import CLASS_COBB_RANGE, cobb_from_corners
 from synthgait.geometry import read_walk, silhouettes
-from .fit_library import OUT
+from .fit_library import OUT, rescue
 from .source import LABELS, train
 from .transfer import transfer, normals
 
 
-def retarget(params, template, target, mirror):
+def plausible(p):
+    gap = np.linalg.norm(np.diff(p[:,:3],axis=0),axis=1)
+    rot = Rotation.from_euler('xyz',p[:,3:])
+    bend = (rot[1:]*rot[:-1].inv()).magnitude()
+    return bool(np.isfinite(p).all() and gap.min()>.025 and gap.max()<.11 and bend.max()<.6)
+
+
+def retarget(params, template, target, mirror, return_mix=False):
     """Scale lateral bending. Cap depth and non-coronal rotation amplification."""
     p = params.copy()
     if mirror:
@@ -30,21 +37,26 @@ def retarget(params, template, target, mirror):
     p[:,0] *= scale
     p[:,2:5] *= min(1.,scale)
     # Solve for the projected endplate angle including out-of-plane rotation.
-    def projected_cobb(z):
-        angles = p[:,3:].copy()
-        angles[:,2] = z
-        r = Rotation.from_euler('xyz', angles).as_matrix()
-        return cobb_from_corners((template @ r.transpose(0,2,1))[...,:2])
     p[:,5] *= scale
-    for _ in range(6):
-        angle = projected_cobb(p[:,5])
-        if abs(target-angle) < .001:
-            break
-        p[:,5] *= target/angle
-    angle = projected_cobb(p[:,5])
-    if not np.isfinite(angle) or abs(target-angle) > .02:
-        raise ValueError('Unreachable angle')
-    return p, angle
+    # Keep the projected angle and lateral profile where possible. Blend
+    # irregular spacing and local rotation toward a smooth reference only
+    # when scaling breaks a geometric bound. Never change the target label.
+    reference = np.zeros_like(p)
+    reference[:,1] = np.linspace(1,0,len(p))
+    reference[:,5] = np.linspace(-1,1,len(p))*np.deg2rad(target)/2
+    if np.dot(p[:,5],reference[:,5]) < 0:
+        reference[:,5] *= -1
+    for mix in (0.,.1,.2,.3,.4,.5):
+        candidate = (1-mix)*p+mix*reference
+        for _ in range(6):
+            angle = cobb_from_corners(
+                (template@Rotation.from_euler('xyz',candidate[:,3:]).as_matrix().transpose(0,2,1))[...,:2])
+            if not np.isfinite(angle) or angle < 1e-6 or abs(angle-target)<.001:
+                break
+            candidate[:,5] *= target/angle
+        if abs(angle-target)<.001 and plausible(candidate):
+            return (candidate,angle,mix) if return_mix else (candidate,angle)
+    raise ValueError('Invalid retargeted pose')
 
 
 def motion_for(meta, index, clips):
@@ -66,7 +78,7 @@ def motion_for(meta, index, clips):
 
 def render(body, meta, index, clips, fit):
     betas,motion,trans,rng = motion_for(meta,index,clips)
-    p,angle = retarget(fit['params'],fit['template'],meta['target'],meta['mirror'])
+    p,angle,mix = retarget(fit['params'],fit['template'],meta['target'],meta['mirror'],True)
     rest = body.shaped(betas)
     ref = normals(rest,body.faces)
     attempts = []
@@ -89,7 +101,7 @@ def render(body, meta, index, clips, fit):
         raise ValueError('Malformed clip')
     delta = np.abs(np.diff(seq.astype(float),axis=0))[np.arange(89)!=44]
     record = {k:meta[k] for k in ('label','clip','start','distance','mirror','betas','target','curve')}
-    record.update(projected_angle=angle,rotation_gain=gain,face_flips=attempts,
+    record.update(projected_angle=angle,pose_mix=mix,smooth_weight=float(fit.get("weight",1.)),rotation_gain=gain,face_flips=attempts,
                   shoulder_mm=1000*abs(j[16,1]-j[17,1]),jitter=float(delta.mean()),
                   max_shift_mm=float(1000*np.linalg.norm(v-rest,axis=1).max()),
                   axial_deg=float(np.degrees(abs(p[:,4])).mean()))
@@ -109,7 +121,19 @@ def main():
     for file in sorted((OUT/'fits').glob('[0-9][0-9][0-9][0-9].npz')):
         with np.load(file) as f:
             if f['invalid']:
-                invalid.add(str(f['name']))
+                retry = OUT/'retry'/file.name
+                if retry.exists():
+                    with np.load(retry) as saved:
+                        assert saved['name']==f['name']
+                        fits[str(f['name'])]=dict(saved)
+                else:
+                    recovered = rescue(f)
+                    if recovered is None:
+                        invalid.add(str(f['name']))
+                    else:
+                        retry.parent.mkdir(exist_ok=True)
+                        np.savez_compressed(retry,name=f['name'],**recovered)
+                        fits[str(f['name'])]=recovered
             else:
                 fits[str(f['name'])] = {k:f[k] for k in ('params','template')}
     records = []
@@ -123,7 +147,22 @@ def main():
         if meta['curve'] not in fits:
             failures.append([sid,'invalid fit' if meta['curve'] in invalid else 'pending'])
             continue
-        if not dest.exists() or not info.exists():
+        regenerate = not dest.exists() or not info.exists()
+        if not regenerate:
+            old = json.loads(info.read_text())
+            if 'pose_mix' not in old:
+                f = fits[meta['curve']]
+                try:
+                    _,_,mix = retarget(f['params'],f['template'],meta['target'],meta['mirror'],True)
+                except ValueError as exc:
+                    failures.append([sid,str(exc)])
+                    continue
+                if mix:
+                    regenerate = True
+                else:
+                    old.update(pose_mix=0.,smooth_weight=1.)
+                    info.write_text(json.dumps(old))
+        if regenerate:
             try:
                 seq,record = render(body,meta,int(sid.split('_')[-1]),clips,fits[meta['curve']])
             except ValueError as exc:

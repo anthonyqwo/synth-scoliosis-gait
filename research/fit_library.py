@@ -10,6 +10,20 @@ from .source import train
 OUT = Path('output/v2/E12')
 
 
+def rescue(data):
+    """Preserve the original ten failed starts and record every retry."""
+    for weight in (2.,4.,8.):
+        _, runs = fit(data['gt'],data['template'],42,three=True,
+                      keep=np.ones(17,bool),smooth_weight=weight)
+        invalid, cost, controls, projected = runs[0]
+        if not invalid:
+            return dict(params=B@controls, template=data['template'],weight=weight,
+                        retry_failed=sum(r[0] for r in runs),
+                        retry_starts=10*int(np.log2(weight)),
+                        reprojection_pct=100*np.linalg.norm(projected-data['gt'],axis=-1).mean())
+    return None
+
+
 def main():
     root, paths = train()
     curves = sorted({json.loads((root.parent / (i+'.json')).read_text())['curve']

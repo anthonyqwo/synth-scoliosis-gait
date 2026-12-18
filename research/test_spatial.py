@@ -6,7 +6,7 @@ from pathlib import Path
 
 import numpy as np
 
-from .generate import retarget
+from .generate import plausible, retarget
 from .source import samples
 
 
@@ -44,3 +44,14 @@ class SpatialTests(unittest.TestCase):
         self.assertEqual(temporal(x),0)
         x[1] = 255
         self.assertAlmostEqual(temporal(x),2/88)
+
+    def test_recheck_after_scaling(self):
+        p = np.zeros((17,6))
+        p[:,1] = np.linspace(1,0,17)
+        p[8,0] = .04
+        p[:,5] = np.linspace(-.1,.1,17)
+        tpl = np.tile([[[-.03,.02,0],[.03,.02,0],[.03,-.02,0],[-.03,-.02,0]]],(17,1,1))
+        result,angle,mix = retarget(p,tpl,35,False,True)
+        self.assertGreater(mix,0)
+        self.assertTrue(plausible(result))
+        self.assertAlmostEqual(angle,35,places=3)

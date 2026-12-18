@@ -28,7 +28,7 @@ def audit():
         if orig.shape != new.shape or new.shape != (90,64,64) or b['face_flips'][-1]:
             raise ValueError('Bad pair')
         g = b['rotation_gain']
-        rows.append(dict(label=b['label'],gain=g,reduced=int(g<1),zero=int(g==0),
+        rows.append(dict(label=b['label'],gain=g,regularized=int(b['smooth_weight']>1),blended=int(b['pose_mix']>0),reduced=int(g<1),zero=int(g==0),
                          projected_error_deg=abs(b['projected_angle']-b['target']),
                          shift_mm=b['max_shift_mm'],shoulder_mm=b['shoulder_mm'],
                          axial_input_deg=b['axial_deg'],axial_applied_deg=g*b['axial_deg'],
@@ -45,7 +45,7 @@ def audit():
                 continue
             x = np.array([r[k] for r in group])
             stats[k] = dict(mean=float(x.mean()),p90=float(np.percentile(x,90)))
-            if k in ('reduced','zero'):
+            if k in ('reduced','zero','regularized','blended'):
                 stats[k]['count'] = int(x.sum())
         report[label] = stats
     fits = []
@@ -57,6 +57,13 @@ def audit():
     report['fits'] = dict(n=len(fits),fitted_pct_mean=x[:,0].mean(),
                           axial_multistart_sd_deg_mean=x[:,1].mean(),
                           failed_starts=int(x[:,2].sum()),invalid=int(x[:,3].sum()))
+    retries = []
+    for f in (OUT/'retry').glob('????.npz'):
+        with np.load(f) as data:
+            retries.append([int(data['retry_starts']),int(data['retry_failed'])])
+    report['fits']['recovered_curves'] = len(retries)
+    report['fits']['retry_starts'] = sum(r[0] for r in retries)
+    report['fits']['retry_failures'] = sum(r[0]-10+r[1] for r in retries)
     return report
 
 

@@ -41,7 +41,7 @@ def pose(ctrl,template,camera=None):
     return xyz,rot,cloud[:,:,:2]
 
 
-def fit(obs,template,seed,three=False,keep=KEEP,camera=None):
+def fit(obs,template,seed,three=False,keep=KEEP,camera=None,smooth_weight=1.):
     # Enforce zero influence of held-out levels even during initialization.
     seen=obs[keep]
     centers=seen.mean(1)
@@ -71,7 +71,7 @@ def fit(obs,template,seed,three=False,keep=KEEP,camera=None):
             xyz,rot,pr=pose(v,template,camera=camera)
             tilt_err=(B[keep]@v[:,5]-tilt)/.12
             return np.r_[((pr[keep]-seen)/.004).ravel(),tilt_err,
-                         (np.diff(v,n=2,axis=0)/[.04,.025,.02,.16,.3,.35]).ravel(),
+                         (smooth_weight*np.diff(v,n=2,axis=0)/[.04,.025,.02,.16,.3,.35]).ravel(),
                          (v[:,2:5]/[.04,.25,.4]).ravel(),v[-1,2:5]/.005,
                          (np.linalg.norm(np.diff(xyz,axis=0),axis=1)-1/16)/.018]
         result=least_squares(fun,start[:,cols].ravel(),loss='soft_l1',max_nfev=70,ftol=1e-6)
