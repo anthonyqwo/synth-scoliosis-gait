@@ -126,7 +126,7 @@ def run(method, frozen=False):
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser()
-    parser.add_argument('method',choices=['E9','E12','warp','zero'])
+    parser.add_argument('method',choices=['E9','E12','warp','zero','hybrid'])
     parser.add_argument('--frozen',action='store_true')
     args=parser.parse_args()
     run(args.method,args.frozen)

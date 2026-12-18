@@ -28,7 +28,7 @@ def main():
     model.eval()
     cache={}
     parser = argparse.ArgumentParser()
-    parser.add_argument('--methods',nargs='+',choices=['E9','zero','warp','E12'],default=['E9','zero','warp'])
+    parser.add_argument('--methods',nargs='+',choices=['E9','zero','warp','E12','hybrid'],default=['E9','zero','warp'])
     for method in parser.parse_args().methods:
         rows=samples(method)
         paths=[row[1] for row in rows]

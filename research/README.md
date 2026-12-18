@@ -86,3 +86,19 @@ E9 的 537 筆合成序列來自 445 條曲線。每條做 10 次初始化，按
 配準期間可用 `python -m research.generate --partial` 試跑，未完成清單在 failed.json。完整生成需 89 筆陰性、224 筆中性、224 筆陽性。檢查 E16 及任務表後，僅對已認領的 seed 執行 `python pipeline.py run E12 --seeds 0`，再用 `python scripts/verify_real.py E12 --seed 0` 複核。E12 不包含在舊版 all 批次。
 
 角度探測使用 537 段合成序列，每折保留一名 AMASS 動作者，從建模端剔除與該折重複的曲線。類別加權邏輯迴歸只讀取輪廓或凍結 E1 特徵，不讀取幾何參數。分開報告全體與動作者平均平衡準確率。
+
+## HYB-01 真實剪影與三維姿態
+
+以 E10 matched 的 267 個固定訓練來源、鏡射、目標角和曲線重做配對。重播時逐筆核對，沿肩髖軸插值 E12 候選椎節平移與旋轉，以橢圓胸廓近似軸向旋轉造成的寬度變化，最後在局部調整灰階直方圖。正背方向用肩寬估計，側向轉身的正負未知，固定為正。胸廓前後徑取左右徑的 70%，屬設計假設。這是二維重映射，無法恢復被遮住的體表或證明臨床真實性。
+
+先完成 E10 matched、E12 生成與 E10 凍結特徵。於專案根目錄執行以下命令。每次改變設定都要先封存 output/v2/E10/hybrid，避免重用不同版本。
+
+```powershell
+python -m unittest -q research.test_hybrid
+python -m research.hybrid
+python -m research.source hybrid
+python -m research.frozen --methods hybrid
+python -m research.signal --hybrid
+```
+
+比較原有 zero、warp 與 hybrid 的三類平衡準確率，並報告 E16 真實與變形來源分類。來源配對及分折沿用 E10。衍生資料不與其原始人物當作不同身分共同訓練。
