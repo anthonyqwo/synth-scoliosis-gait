@@ -4,6 +4,8 @@
 
 [完整研究計畫](RESEARCH_PLAN_3D.md) · [新舊方法比較、數據與重現指令](research/README.md) · [任務表](TASKS.md) · [雙機操作手冊](TEAM.md) · [提交規範](CONTRIBUTING.md)
 
+[Agent 交接指南](HANDOFF.md) 包含本機工作樹、程序核對、接續指令與待整合 PR。交接前先讀取最新任務表。
+
 ## 最新驗證結果
 
 [配對品質圖、來源與類別比較表](https://github.com/anthonyqwo/synth-scoliosis-gait/tree/27a51f7/reports/a/SRC-02) 取自訓練資料。E12 凍結 E1 來源辨識仍達 100%，指定彎曲三類的平衡準確率為 34.47%。真實步態搭配三維姿態的 HYB-01 分別為 68.70% 與 30.71%。兩大組的動作者與樣本不同。優先調查來源差異，維持固定規模驗證，不擴充合成量。
