@@ -1,4 +1,5 @@
 """E16 secondary probe. E1 previously trained on real IDs in these folds."""
+import argparse
 import os
 os.environ['CUDA_VISIBLE_DEVICES']='-1'
 import sys
@@ -26,7 +27,9 @@ def main():
     model.load_state_dict(torch.load(ck,map_location='cpu',weights_only=True)['model'],strict=True)
     model.eval()
     cache={}
-    for method in ['E9','zero','warp']:
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--methods',nargs='+',choices=['E9','zero','warp','E12','hybrid'],default=['E9','zero','warp'])
+    for method in parser.parse_args().methods:
         rows=samples(method)
         paths=[row[1] for row in rows]
         todo=[p for p in paths if p not in cache]

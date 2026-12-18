@@ -58,3 +58,68 @@ $py = ".\.venv\Scripts\python.exe"
 輸出在本機 output/v2。E10/quality.png 對照原片、零變形、變形、差值和逐幀曲線。E16 的 JSON 保留分折與區間。E11/held.png 標出保留角點，results.json 記錄模擬多解，transfer.json 列出翻向與降幅，transfer.png 每三列依序為原始、轉移及差異。所有個別資料與衍生檔留在本機。
 
 尚待取得可用的 CT 模板、對應原始 X 光、受試者對照與獨立三維參考。未執行 E10–E17 下游三種子訓練，亦未完成胸廓連動、密度投影或臨床驗證。
+
+
+## SYN-01 配對三維步態
+
+先準備已授權的 AASCE、SMPL-X、AMASS、Scoliosis1K 與 E1、E9 資料設定。使用原來的 42 號生成種子、每視角 45 幀、同一組 40 段動作及排序。執行時在專案根目錄啟用完整環境。輸出僅存於本機 output/v2/E12，既有配準與完整剪影會重用。改動輸入、程式或參數時先封存整個 E12 目錄及舊訓練結果，避免混用。
+
+```powershell
+$env:OPENBLAS_NUM_THREADS="1"
+$env:OMP_NUM_THREADS="1"
+python -m unittest -q test_pipeline research.test_v2 research.test_spatial
+python -m research.fit_library
+python -m research.generate
+python scripts/verify_real.py E12 --data-only
+python -m research.paired_quality
+python -m research.source E12
+python -m research.frozen --methods E9 E12
+python -m research.angle_probe
+```
+
+E9 的 537 筆合成序列來自 445 條曲線。每條做 10 次初始化，按有效性及擬合成本選取候選姿態。所有角點都參與生成，這裡的重投影誤差只描述擬合程度。保留角點精度須另用 register 評估。三維推估沿用解析矩形模板，深度和軸向角存在多解，尚未加入 CT 密度或整張 X 光。
+
+原始 10 次皆無有效解時，依序用 2、4、8 倍二階平滑權重重試。若仍失敗，以 4 倍平滑及間距、旋轉軟限制再試一次，另存 retry，原始結果保留。縮放後重查椎間距（0.025 至 0.11 倍參考長度）與相鄰旋轉（小於 0.6 弧度）。若超限，按 10% 步進混入最多 50% 等距、終板角線性變化的參考姿態，再校準目標角。超限者不送訓，分組報告重試及混入比例。
+
+依 E9 的指定角度縮放側向位移和旋轉，將候選姿態沿弧長轉移至 SMPL-X，網格翻面時逐步降低體表旋轉增益。標籤取自變形前設定的目標，驗收角度是縮放後椎體投影角，不能當作體表回量或診斷。記錄每次翻面數、實際增益與相鄰幀灰度差，排除前後視角交界。正背面分段渲染仍未模擬連續轉身。
+
+配準期間可用 `python -m research.generate --partial` 試跑，未完成清單在 failed.json。完整生成需 89 筆陰性、224 筆中性、224 筆陽性。檢查 E16 及任務表後，僅對已認領的 seed 執行 `python pipeline.py run E12 --seeds 0`，再用 `python scripts/verify_real.py E12 --seed 0` 複核。E12 不包含在舊版 all 批次。
+
+角度探測使用 537 段合成序列，每折保留一名 AMASS 動作者，從建模端剔除與該折重複的曲線。類別加權邏輯迴歸只讀取輪廓或凍結 E1 特徵，不讀取幾何參數。分開報告全體與動作者平均平衡準確率。
+
+## HYB-01 真實剪影與三維姿態
+
+以 E10 matched 的 267 個固定訓練來源、鏡射、目標角和曲線重做配對。重播時逐筆核對，沿肩髖軸插值 E12 候選椎節平移與旋轉，以橢圓胸廓近似軸向旋轉造成的寬度變化，最後在局部調整灰階直方圖。正背方向用肩寬估計，側向轉身的正負未知，固定為正。胸廓前後徑取左右徑的 70%，屬設計假設。這是二維重映射，無法恢復被遮住的體表或證明臨床真實性。
+
+先完成 E10 matched、E12 生成與 E10 凍結特徵。於專案根目錄執行以下命令。每次改變設定都要先封存 output/v2/E10/hybrid，避免重用不同版本。
+
+```powershell
+python -m unittest -q research.test_hybrid
+python -m research.hybrid
+python -m research.source hybrid
+python -m research.frozen --methods hybrid
+python -m research.signal --hybrid
+```
+
+比較原有 zero、warp 與 hybrid 的三類平衡準確率，並報告 E16 真實與變形來源分類。來源配對及分折沿用 E10。衍生資料不與其原始人物當作不同身分共同訓練。
+## MEM-01 顯存受限時的訓練選項
+
+保持每批 8 個 ID、每人 4 段、每段 30 幀。選用分段重算時，ResNet9 反向傳播重新計算中間激活值，重算使用獨立的 BatchNorm 緩衝區以免重複更新。預設關閉，僅對訓練生效。測試命令檢查相同種子的骨幹輸出、損失、梯度及狀態，峰值只計算骨幹測試的 PyTorch 配置量。
+
+```powershell
+python -m research.check_memory
+# 確認沒有其他 GPU 工作後才比較峰值
+python -m research.check_memory --device cuda --full
+# 只在前述測試成功且需要節省顯存時，於目前終端啟用
+$env:GAIT_RECOMPUTE="1"
+# 在此執行已認領的訓練命令，並在結果註明重算狀態
+Remove-Item Env:GAIT_RECOMPUTE
+```
+
+此模式有額外運算成本。若訓練途中改用 checkpoint 恢復，記錄恢復步數與中斷原因。既有 checkpoint 包含模型、最佳化器和學習率排程器，未保留所有隨機抽樣及混合精度縮放器狀態，續跑軌跡可能不同。
+
+## REP-01 下游比較
+
+在專案根目錄執行 `python -m unittest -q research.test_downstream` 與 `python -m research.downstream`。只納入 20,000 步的官方 118 結果，每個模型和 seed 檢查 749 筆、陰性 204、中性 126、陽性 419。可用 `--peer PATH` 加入已確認相同協定的 E2 和 E3 隊友彙總，檔案為 JSON 陣列，每筆包含 model、seed、classes、confusion_matrix。類別順序 negative、neutral、positive，列為真實，欄為預測。相同實驗與種子不得混用兩份結果。
+
+output/v2/downstream 內 runs.csv 列出每次結果與混淆矩陣，summary.csv 是平均與樣本標準差，paired_pp.csv 只列相同種子的 E12 減基準百分點差。少於兩個種子不計標準差。scores.png 與 confusion.png 用於報告。標示每組已有種子及機器差異，勿將歷史快照混入同一次實驗。

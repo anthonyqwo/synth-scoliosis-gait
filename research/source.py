@@ -23,8 +23,8 @@ def load(p):
         return np.asarray(pickle.load(f))
 
 
-def train():
-    cfg = yaml.safe_load(Path('output/prepared/E9.yaml').read_text())['data_cfg']
+def train(key="E9"):
+    cfg = yaml.safe_load(Path(f'output/prepared/{key}.yaml').read_text())['data_cfg']
     split = json.loads(Path(cfg['dataset_partition']).read_text())
     official = json.loads(Path('third_party/OpenGait/datasets/Scoliosis1K/Scoliosis1K_118.json').read_text())
     assert split['TEST_SET'] == official['TEST_SET']
@@ -50,7 +50,7 @@ def features(seq):
 
 
 def samples(method):
-    root, paths = train()
+    root, paths = train(method if method in ('E9','E12') else 'E9')
     real = {i:p for i,p in paths.items() if not i.startswith('S_')}
     people = {}
     table = Path('data/subjects.csv')
@@ -59,7 +59,7 @@ def samples(method):
             people = {r['id']:r['subject'] for r in csv.DictReader(f)}
         if not all(people.get(i) for i in real):
             raise ValueError('Incomplete subject map')
-    if method == 'E9':
+    if method in ('E9','E12'):
         synth = {}
         for i in paths.keys()-real.keys():
             meta = json.loads((root.parent/f'{i}.json').read_text())
@@ -72,7 +72,7 @@ def samples(method):
         used = {g for _,g,_ in synth.values()}
         real = {i:p for i,p in real.items() if people.get(i,i) not in used}
     rows = [(i,p,0,people.get(i,i),'',p.parent.parent.name) for i,p in real.items()]
-    rows.extend((i,p,1,g,c,paths[i].parent.parent.name if method=='E9' else i.split('_')[1])
+    rows.extend((i,p,1,g,c,paths[i].parent.parent.name if method in ('E9','E12') else i.split('_')[1])
                 for i,(p,g,c) in sorted(synth.items()))
     return rows
 
@@ -126,7 +126,7 @@ def run(method, frozen=False):
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser()
-    parser.add_argument('method',choices=['E9','warp','zero'])
+    parser.add_argument('method',choices=['E9','E12','warp','zero','hybrid'])
     parser.add_argument('--frozen',action='store_true')
     args=parser.parse_args()
     run(args.method,args.frozen)

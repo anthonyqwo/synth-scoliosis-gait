@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 LABELS = ['negative', 'neutral', 'positive']
 
 
-def audit_mix(root, split, expected, with_negative=False):
+def audit_mix(root, split, expected, with_negative=False, angle_field='mesh_angle'):
     original = Path(yaml.safe_load(Path('output/prepared/E1.yaml').read_text())['data_cfg']['dataset_root'])
     real_ids = expected['TRAIN_SET']
     if split['TEST_SET'] != expected['TEST_SET'] or split['TRAIN_SET'][:len(real_ids)] != real_ids:
@@ -38,8 +38,12 @@ def audit_mix(root, split, expected, with_negative=False):
         label = src.parent.parent.name
         meta = json.loads((root.parent / f'{sid}.json').read_text(encoding='utf-8'))
         lo, hi = {'negative': (0, 5), 'neutral': (8, 12), 'positive': (15, 45)}[label]
-        if not sid.startswith('S_') or label != meta['label'] or not lo <= meta['mesh_angle'] <= hi:
+        if not sid.startswith('S_') or label != meta['label'] or not lo <= meta[angle_field] <= hi:
             raise ValueError(f'Class or geometry mismatch for {sid}')
+        if angle_field == 'projected_angle':
+            if (meta['face_flips'][-1] or abs(meta[angle_field]-meta['target']) > .02
+                    or not np.isfinite(meta['jitter']) or meta['jitter'] <= 0):
+                raise ValueError('Invalid E12 rest mesh, angle or motion')
         arr = np.asarray(pickle.loads(src.read_bytes()))
         if arr.shape != (90,64,64) or arr.dtype != np.uint8 or not arr.any(axis=(1,2)).all():
             raise ValueError(f'Invalid silhouettes for {sid}')
@@ -47,7 +51,7 @@ def audit_mix(root, split, expected, with_negative=False):
         counts[label] += 1
         curves.add(meta['curve'])
         clips.add(meta['clip'])
-        errors.append(abs(meta['mesh_angle'] - meta['target']))
+        errors.append(abs(meta[angle_field] - meta['target']))
     if counts != wanted or len(hashes) != len(extra):
         raise ValueError('Unexpected class mix or duplicate synthetic silhouettes')
     return dict(counts=counts, curves=len(curves), clips=len(clips), mean_error_deg=np.mean(errors),
@@ -80,7 +84,7 @@ def verify_predictions(folder, truth):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('key', choices=['E1', 'E2', 'E3', 'E4', 'E7_negative', 'E9'])
+    parser.add_argument('key', choices=['E1', 'E2', 'E3', 'E4', 'E7_negative', 'E9', 'E12'])
     parser.add_argument('--data-only', action='store_true')
     parser.add_argument('--seed', type=int, default=0)
     args = parser.parse_args()
@@ -90,8 +94,18 @@ def main():
     split = Path(cfg['data_cfg']['dataset_partition'])
     expected = json.loads(Path('third_party/OpenGait/datasets/Scoliosis1K/Scoliosis1K_118.json').read_text())
     root = Path(cfg['data_cfg']['dataset_root'])
-    if args.key in ('E4', 'E7_negative', 'E9'):
-        result = audit_mix(root, json.loads(split.read_text()), expected, with_negative=args.key != 'E4')
+    if args.key == 'E12':
+        e9 = yaml.safe_load(Path('output/prepared/E9.yaml').read_text())
+        if split != Path(e9['data_cfg']['dataset_partition']) or root.resolve() == Path(e9['data_cfg']['dataset_root']).resolve():
+            raise ValueError('E12 needs E9 partition and separate silhouettes')
+        for section in ('trainer_cfg','evaluator_cfg'):
+            e9[section]['save_name'] = 'E12_spatial'
+        e9['data_cfg']['dataset_root'] = root.as_posix()
+        if e9 != cfg:
+            raise ValueError('E12 and E9 protocols differ')
+    if args.key in ('E4', 'E7_negative', 'E9', 'E12'):
+        result = audit_mix(root, json.loads(split.read_text()), expected, with_negative=args.key != 'E4',
+                           angle_field='projected_angle' if args.key=='E12' else 'mesh_angle')
         print(json.dumps(result, indent=2))
         Path(f'output/{args.key}-data-audit.json').write_text(json.dumps(result, indent=2))
     elif json.loads(split.read_text()) != expected:
