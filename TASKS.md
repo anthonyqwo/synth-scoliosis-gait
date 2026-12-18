@@ -20,7 +20,7 @@
 | HYB-01 | E13/E14 以三維姿態引導真實步態變形，檢查來源及角度訊號 | A CPU | A | REVIEW | 2026-12-18 20:59 | 2026-12-19 12:00 | A | 2026-12-18 21:23 | [PR #23](https://github.com/anthonyqwo/synth-scoliosis-gait/pull/23) 27a51f7，267 段，凍結 E1 來源 68.70%，三類 30.71%。 |
 | E12-00 | E12 seed 0 下游來源平衡比較，20,000 步與 749 筆評估 | A GPU | A | CLAIMED | 2026-12-18 20:59 | 2026-12-19 08:00 | A | 2026-12-18 20:59 | E9-01 完成且 GPU 可用後 python pipeline.py run E12 --seeds 0，驗證後回報，維持 537 段不擴量 |
 | GAP-01 | E14 來源差異定位，配平 E12 與真實訓練序列 | A CPU | A | REVIEW | 2026-12-18 21:23 | 2026-12-19 03:00 | A | 2026-12-18 21:25 | [PR #24](https://github.com/anthonyqwo/synth-scoliosis-gait/pull/24)，兩組各 11 項。E12 統一外框後分帶來源平衡準確率 100% |
-| CT-04 | V2.2 CT 密度投影與已知姿態回復，與遮罩投影比較 | B GPU | shiangyuhou | CLAIMED | 2026-12-19 12:00 | 2026-12-21 20:00 | A | 2026-12-18 23:39 | 預計 2026-12-18 23:45 開跑；開發 `python -m research.drr_recovery`（Tesla T4 CUDA，固定初始化比較遮罩損失與 CT 密度線積分 DRR 損失，3 種子×3 偏航×同/跨模板，僅提交匿名分組統計） |
+| CT-04 | V2.2 CT 密度投影與已知姿態回復，與遮罩投影比較 | B GPU | shiangyuhou | REVIEW | 2026-12-19 12:00 | 2026-12-21 20:00 | A | 2026-12-18 23:44 | [PR #29](https://github.com/anthonyqwo/synth-scoliosis-gait/pull/29)（Tesla T4，36 組固定初始化比較，0 失敗，總耗時 80.9s；跨模板軸向誤差 DRR 4.32°±1.91° 優於遮罩 5.41°±2.76°，6/6 測試通過，僅交匿名分組 `summary.csv` 與環境檔，`reports/b/CT-04-0952cec/`） |
 
 ## 認領與交接
 
