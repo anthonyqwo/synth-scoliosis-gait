@@ -1,0 +1,36 @@
+{
+  "metrics": {
+    "accuracy": 0.8851802403204272,
+    "macro_precision": 0.888017975208723,
+    "macro_recall": 0.8185895678876164,
+    "macro_f1": 0.8302380335294778,
+    "sensitivity": 0.9522673031026253,
+    "specificity": 0.9515151515151515,
+    "recall_negative": 0.9558823529411765,
+    "recall_neutral": 0.5476190476190477,
+    "recall_positive": 0.9522673031026253
+  },
+  "classes": [
+    "negative",
+    "neutral",
+    "positive"
+  ],
+  "confusion_matrix": [
+    [
+      195,
+      1,
+      8
+    ],
+    [
+      49,
+      69,
+      8
+    ],
+    [
+      18,
+      2,
+      399
+    ]
+  ],
+  "n": 749
+}
