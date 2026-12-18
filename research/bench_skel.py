@@ -1,11 +1,14 @@
 """V2.0 SKEL-01: Quantify SKEL v1.1 native spine/thorax control capability.
 
-Evaluates:
-1. Zero-deformation baseline and single-segment DOF sweeps (lumbar & thorax
-   bending, extension, twist) on the actual SKEL skin/skeleton mesh.
-2. Two-segment constant-curvature kinematic fitting limits (lumbar_bending +
-   thorax_bending) against idealized C/S curves (10-40 deg Cobb) and real
-   AASCE spine curves (aggregate summary only; no individual IDs exported).
+Evaluates two clearly separated components on SKEL v1.1 (note: RESEARCH_PLAN_3D
+targets SKEL v3; v1.1 results below quantify the currently available v1.1 release):
+1. Actual SKEL v1.1 mesh forward passes (`control_sweep.csv`, 33 rows): zero-pose,
+   single-DOF lumbar/thorax sweeps, and idealized C/S curves evaluated on the real
+   SKEL skin & joint mesh.
+2. Analytic 2-segment constant-curvature approximation (`aasce_fit_summary.csv`,
+   535 real AASCE curves): kinematic centerline fitting upper bound of SKEL v1.1's
+   2-segment spine parameterization (no individual IDs exported; not 535 full mesh
+   forward passes).
 """
 from __future__ import annotations
 
@@ -301,6 +304,9 @@ def main():
         "numpy": np.__version__,
         "scipy": scipy.__version__,
         "gender": args.gender,
+        "skel_version": "v1.1 (skel_models_v1.1; planned target is SKEL v3)",
+        "control_sweep_method": "actual_skel_v1.1_mesh_forward_pass",
+        "aasce_fit_method": "analytic_2seg_constant_curvature_approximation",
         "skel_num_q_params": n_q,
         "skel_native_spine_dofs": list(DOF_INDEX.keys()),
         "lumbar_frac": LUMBAR_FRAC,

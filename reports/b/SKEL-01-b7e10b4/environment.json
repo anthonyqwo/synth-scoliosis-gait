@@ -7,6 +7,9 @@
   "numpy": "2.2.6",
   "scipy": "1.15.3",
   "gender": "male",
+  "skel_version": "v1.1 (skel_models_v1.1; planned target is SKEL v3)",
+  "control_sweep_method": "actual_skel_v1.1_mesh_forward_pass",
+  "aasce_fit_method": "analytic_2seg_constant_curvature_approximation",
   "skel_num_q_params": 46,
   "skel_native_spine_dofs": [
     "lumbar_bending",
