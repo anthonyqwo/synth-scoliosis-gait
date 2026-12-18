@@ -1,0 +1,63 @@
+# 兩人分工與執行手冊
+
+目前只讓舊版 E9 完成。兩台電腦可同時工作，不要啟動舊版整批訓練。下一次合併以能重現、知道誤差來自哪裡為目標。
+
+| 負責人 | 先做 | 接著做 | 交付與檔案範圍 |
+|---|---|---|---|
+| A 主機／專案負責人 | 驗證 E9，完成 E10 剪影變形和 E16 來源辨識 | 用固定分折比較輪廓、凍結 E1、零變形及角度訊號。收到 B 的姿態格式後執行體表轉移 | 負責 `research/warp.py`、`source.py`、`frozen.py`、`signal.py`、`transfer.py`、訓練與整合。提交彙總至 `reports/a/` |
+| B 隊友／第二台電腦 | 依下方指令獨立驗證 E11／E12，先交付 24 列模擬結果 | 增加投影角度與幾何失配試驗，整理各條件的失敗率與誤差。若有合法 AASCE 標註再跑保留角點 | 負責 `research/register.py`、`bench_geometry.py` 和幾何測試。提交彙總至 `reports/b/` |
+
+## B 的第一個任務，乾淨電腦也能跑
+
+使用 Git、Python 3.10 和一般 CPU 即可，無需 OpenGait submodule、PyTorch、顯卡、CT、X 光、SMPL-X 或 AMASS。直接在 PowerShell 執行。已 clone 者從專案根目錄執行 `git switch main` 和 `git pull --ff-only`，跳過前兩行。
+
+```powershell
+git clone https://github.com/anthonyqwo/synth-scoliosis-gait.git
+Set-Location synth-scoliosis-gait
+git switch -c b/e11-reproduce
+py -3.10 -m venv .venv-geometry
+$py = ".\.venv-geometry\Scripts\python.exe"
+& $py -m pip install -r requirements-geometry.txt
+$env:OPENBLAS_NUM_THREADS="1"
+$env:OMP_NUM_THREADS="1"
+& $py -m research.bench_geometry --quick
+& $py -m research.bench_geometry
+Get-Content output/v2/geometry_bench/environment.json
+Import-Csv output/v2/geometry_bench/results.csv | Group-Object model,mismatch,noise_mm
+```
+
+macOS／Linux 可用 `python3.10 -m venv .venv-geometry`，其後以 `.venv-geometry/bin/python` 取代 `& $py`。請從儲存庫根目錄執行模組。新開 PowerShell 後要重新設定 $py。
+
+### 驗收與回傳
+
+- 快速版寫到 `output/v2/geometry_quick/`，有 2 列。完整版寫到 `output/v2/geometry_bench/`，有 24 列。重跑會更新同名檔。
+- 每個 seed 0、1、2 各比較 4 個條件及 2 個模型，分組後應有 8 組，每組 3 列。coronal 只做冠狀面擬合，spatial 做 10 次初始姿態。兩者在同一條件使用相同幾何真值與觀測。
+- mismatch=1 將真值椎體加寬 10%、降低 10%。noise_mm=1 只對可見角點加標準差 1 mm 的高斯雜訊。參考長度假定 400 mm。保留 T4、T8、T12、L3，禁止用其真值擬合或挑解。
+- 比較 held_pct（保留角點誤差占脊椎長度的百分比）、center_mm、rotation_deg、axial_deg。failed_starts 是初始化失敗次數，failed 是該條件是否沒有合格解。保留失敗列並分開報告，不用重跑到結果好看。即使投影誤差下降，也要檢查三維誤差是否下降。
+- 這是解析矩形模板的已知答案試驗，沒有 CT 密度或臨床真值。第一份 PR 請附上兩個模擬輸出檔和簡短結論，說明哪種條件影響最大。不得把本機整個 output 資料夾加入版控。
+
+```powershell
+$dest = "reports/b/e11-" + (git rev-parse --short HEAD)
+New-Item -ItemType Directory -Force -Path $dest
+Copy-Item output/v2/geometry_bench/results.csv,output/v2/geometry_bench/environment.json -Destination $dest
+git add -- $dest
+git diff --cached --stat
+git diff --cached --check
+git commit -m "results(e11): reproduce paired geometry benchmark on host B"
+git push -u origin b/e11-reproduce
+```
+
+到 GitHub 開 draft PR，base 選 main，請 A 複核。若沒有 push 權限，請由 A 加入協作者。不要傳帳密或私有資料。
+
+### B 的第二個任務
+
+第一份結果合併後從最新 main 建立 `b/e12-camera`。加入相機偏航 −10°、0°、+10° 的獨立選項。全域相機變換與局部旋轉分開，記錄相機是否已知。保持預設 24 列及其基準不變；新選項另存 72 列，檢查 0° 與原基準一致。把三維誤差、投影誤差及失敗數依角度並列。若尚未有授權 CT，不用等待，先完成幾何測試。
+
+若 B 自有授權 AASCE 標註，將 annotations_train、annotations_test、correction_train.csv 和 correction_test.csv 放入 data/aasce 後執行 `& $py -m research.register`。本機基準為建模 428 份、評估 107 份。檢查 results.json 的 summary，只回傳彙總。不要上傳原始或逐例檔。
+
+## A 的執行順序與交接
+
+1. 依 [新版研究指南](research/README.md) 執行 E10、E11、E16。E9 結束後用 `& $py scripts/verify_real.py E9 --seed 0` 檢查 749 筆預測。不要重送執行中的工作。
+2. 先跑完 `& $py -m research.frozen` 再跑 `& $py -m research.signal`，核對配對樣本和分折。凍結特徵曾看過部分同一批訓練人物，列作輔助證據。僅報告彙總。
+3. B 負責維持 `full_landmarks.npz` 的 pose_parameters 為 N×17×6，T1 到 L5，前三欄為按脊椎長度正規化的 XYZ，後三欄為 SciPy xyz 弧度，另有 invalid 遮罩。這是本機介面。A 合併後在本機重建，執行 `& $py -m research.transfer`，不經 Git 搬動個案資料。
+4. A 與 B 共同看 E16 來源差異、角度訊號和幾何誤差，再決定是否擴大生成。未確認前不排新版整批 GPU 訓練。
