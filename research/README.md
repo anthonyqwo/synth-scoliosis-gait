@@ -58,3 +58,25 @@ $py = ".\.venv\Scripts\python.exe"
 輸出在本機 output/v2。E10/quality.png 對照原片、零變形、變形、差值和逐幀曲線。E16 的 JSON 保留分折與區間。E11/held.png 標出保留角點，results.json 記錄模擬多解，transfer.json 列出翻向與降幅，transfer.png 每三列依序為原始、轉移及差異。所有個別資料與衍生檔留在本機。
 
 尚待取得可用的 CT 模板、對應原始 X 光、受試者對照與獨立三維參考。未執行 E10–E17 下游三種子訓練，亦未完成胸廓連動、密度投影或臨床驗證。
+
+
+## SYN-01 配對三維步態
+
+先準備已授權的 AASCE、SMPL-X、AMASS、Scoliosis1K 與 E1、E9 資料設定。使用原來的 42 號生成種子、每視角 45 幀、同一組 40 段動作及排序。執行時在專案根目錄啟用完整環境。輸出僅存於本機 output/v2/E12，既有配準與完整剪影會重用。改動輸入、程式或參數時先封存整個 E12 目錄及舊訓練結果，避免混用。
+
+```powershell
+$env:OPENBLAS_NUM_THREADS="1"
+$env:OMP_NUM_THREADS="1"
+python -m unittest -q test_pipeline research.test_v2 research.test_spatial
+python -m research.fit_library
+python -m research.generate
+python scripts/verify_real.py E12 --data-only
+python -m research.source E12
+python -m research.frozen --methods E12
+```
+
+E9 的 537 筆合成序列來自 445 條曲線。每條做 10 次初始化，按有效性及擬合成本選取候選姿態。所有角點都參與生成，這裡的重投影誤差只描述擬合程度。保留角點精度須另用 register 評估。三維推估沿用解析矩形模板，深度和軸向角存在多解，尚未加入 CT 密度或整張 X 光。
+
+依 E9 的指定角度縮放側向位移和旋轉，將候選姿態沿弧長轉移至 SMPL-X，網格翻面時逐步降低體表旋轉增益。標籤取自變形前設定的目標，驗收角度是縮放後椎體投影角，不能當作體表回量或診斷。記錄每次翻面數、實際增益與相鄰幀灰度差，排除前後視角交界。正背面分段渲染仍未模擬連續轉身。
+
+配準期間可用 `python -m research.generate --partial` 試跑，未完成清單在 failed.json。完整生成需 89 筆陰性、224 筆中性、224 筆陽性。檢查 E16 及任務表後，僅對已認領的 seed 執行 `python pipeline.py run E12 --seeds 0`，再用 `python scripts/verify_real.py E12 --seed 0` 複核。E12 不包含在舊版 all 批次。

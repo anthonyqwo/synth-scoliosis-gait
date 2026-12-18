@@ -25,6 +25,8 @@ def select(plan, names):
             result.extend(k for k in keys if not k.startswith('VAL') and k not in ('FT', 'E9'))
         elif name == 'VAL':
             result.extend(k for k in keys if k.startswith('VAL'))
+        elif name == 'E12':
+            result.append(name)
         elif name in keys:
             result.append(name)
         elif name in ('E5','E7','E8'):
@@ -52,6 +54,8 @@ def paths(key, seed):
 
 
 def run(key, seed, phase):
+    if key == 'E12':
+        subprocess.run([sys.executable,'scripts/verify_real.py',key,'--data-only'],check=True)
     path, cfg, folder = paths(key, seed)
     total = cfg['trainer_cfg']['total_iter']
     partition = Path(cfg['data_cfg']['dataset_partition'])
@@ -140,6 +144,8 @@ def main():
     args = parser.parse_args()
     plan = yaml.safe_load(Path('configs/experiments.yaml').read_text(encoding='utf-8'))
     keys = select(plan, args.experiments)
+    if 'E12' in keys and args.command != 'run':
+        parser.error('Prepare E12 using python -m research.generate, then run E12 explicitly')
     if args.batch or args.cache:
         if args.command != 'prepare' or (args.batch and min(args.batch) < 2):
             parser.error('Use --batch P K (both >=2) and --cache with prepare only')
