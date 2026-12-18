@@ -2,6 +2,7 @@ import unittest
 import numpy as np
 from scipy.spatial.transform import Rotation
 from .bench_geometry import evaluate
+from .bench_skel import classify_curve_shape, fit_two_segment, two_segment_centerline
 from .register import KEEP, fit, pose
 from .warp import transform,alignment
 from .source import frames
@@ -62,3 +63,17 @@ class V2Tests(unittest.TestCase):
         changed = fit(gt, template, 42, camera=cam)
         np.testing.assert_allclose(original[0], changed[0])
         np.testing.assert_allclose(original[1][0][2], changed[1][0][2])
+
+    def test_skel_two_segment_kinematics(self):
+        zero = two_segment_centerline(0.0, 0.0)
+        np.testing.assert_allclose(zero, 0.0, atol=1e-12)
+        c_curve = sine_curve("C").scaled_to_cobb(20.0)
+        s_curve = sine_curve("S").scaled_to_cobb(20.0)
+        self.assertEqual(classify_curve_shape(c_curve), "C-like")
+        self.assertEqual(classify_curve_shape(s_curve), "S-like")
+        fit_c = fit_two_segment(c_curve)
+        fit_s = fit_two_segment(s_curve)
+        self.assertEqual(fit_c["failed"], 0)
+        self.assertEqual(fit_s["failed"], 0)
+        # 2-segment constant curvature fits a single C-curve much tighter than a symmetric S-curve
+        self.assertLess(fit_c["rmse_mm"], fit_s["rmse_mm"])
