@@ -2,6 +2,7 @@ import unittest
 import numpy as np
 from scipy.spatial.transform import Rotation
 from .bench_geometry import evaluate
+from .bench_verse import analyze_centerline_ras
 from .register import KEEP, fit, pose
 from .warp import transform,alignment
 from .source import frames
@@ -62,3 +63,19 @@ class V2Tests(unittest.TestCase):
         changed = fit(gt, template, 42, camera=cam)
         np.testing.assert_allclose(original[0], changed[0])
         np.testing.assert_allclose(original[1][0][2], changed[1][0][2])
+
+    def test_verse_centerline_metrics(self):
+        # Straight vertical 400 mm T1->L5 spine in RAS+ (z decreasing from 400 to 0)
+        z = np.linspace(400.0, 0.0, 17)
+        straight = np.column_stack([np.zeros(17), np.zeros(17), z])
+        m0 = analyze_centerline_ras(straight)
+        self.assertEqual(m0["si_monotonic"], 1)
+        self.assertAlmostEqual(m0["chord_length_mm"], 400.0, places=6)
+        self.assertAlmostEqual(m0["gap_mean_mm"], 25.0, places=6)
+        self.assertLess(m0["coronal_cobb_deg"], 1e-6)
+        # Bent spine in coronal plane (X) should produce positive coronal Cobb
+        bent = straight.copy()
+        bent[:, 0] = 25.0 * np.sin(np.pi * np.linspace(0.0, 1.0, 17))
+        m1 = analyze_centerline_ras(bent)
+        self.assertGreater(m1["coronal_cobb_deg"], 15.0)
+        self.assertGreater(m1["arc_length_mm"], m1["chord_length_mm"])
