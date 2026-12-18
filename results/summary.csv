@@ -1,0 +1,5 @@
+experiment,condition,seeds_completed,seeds,n,accuracy_mean,accuracy_sd,macro_precision_mean,macro_precision_sd,macro_recall_mean,macro_recall_sd,macro_f1_mean,macro_f1_sd,sensitivity_mean,sensitivity_sd,specificity_mean,specificity_sd,recall_negative_mean,recall_negative_sd,recall_neutral_mean,recall_neutral_sd,recall_positive_mean,recall_positive_sd
+E1,Real 1:1:8 baseline,3,"0,1,2",749,0.783267,0.025238,0.825467,0.009028,0.712772,0.023657,0.698824,0.028891,0.817820,0.037912,0.990909,0.003030,0.995098,0.004902,0.325397,0.048276,0.817820,0.037912
+E2,"Real oversampling (repeat, ratio=2)",3,"0,1,2",749,0.855808,0.030708,0.859311,0.014618,0.816938,0.034529,0.814875,0.035516,0.871917,0.034613,0.998990,0.001750,0.983660,0.002830,0.595238,0.071429,0.871917,0.034613
+E3,Class-weighted loss,1,2,749,0.871829,,0.862690,,0.824076,,0.824543,,0.904535,,0.993939,,0.980392,,0.587302,,0.904535,
+E4,Real + synthetic mix (ratio=2),2,"0,1",749,0.299065,0.003776,0.426612,0.000362,0.349244,0.002250,0.176126,0.004542,0.047733,0.006750,1.000000,0.000000,1.000000,0.000000,0.000000,0.000000,0.047733,0.006750
