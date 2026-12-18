@@ -6,9 +6,10 @@
 |---|---|---|---|---|---|---|---|---|---|
 | E9-00 | 既有 seed 0 跑滿 20,000 步並驗證 749 筆 | A GPU | A | DONE | 2026-12-18 14:26 | 2026-12-19 09:00 | A | 2026-12-18 17:58 | [20,000 步、749 筆驗證通過，Macro F1 66.07%](RESEARCH_PLAN_3D.md) |
 | SRC-01 | E16 凍結特徵及 E10 配對訊號 | A CPU | A | DONE | 2026-12-18 14:44 | 2026-12-18 18:00 | A | 2026-12-18 14:58 | [彙總](research/README.md#凍結特徵與訊號檢查) |
-| GPU-01 | E12 已知偏航批次配準，36 列及環境檔 | B GPU | shiangyuhou | REVIEW | 2026-12-19 10:00 | 2026-12-19 20:00 | A | 2026-12-18 15:59 | A 已核對 092af7d，36 組 CUDA 結果齊全。[PR #3](https://github.com/anthonyqwo/synth-scoliosis-gait/pull/3)（Tesla T4，36 列，0 失敗，`reports/b/GPU-01-4d13567/`） |
-| CPU-01 | E11／E12 幾何基準，24 列及環境檔 | B CPU | shiangyuhou | REVIEW | 2026-12-19 10:00 | 2026-12-19 18:00 | A | 2026-12-18 15:59 | A 已核對 b6c8d88，24 組條件齊全。[PR #6](https://github.com/anthonyqwo/synth-scoliosis-gait/pull/6)（24 列，0 失敗，`reports/b/e11-19f9393/`） |
-| CAM-01 | 擴充 CPU 偏航試驗，72 列，0° 回歸檢查 | B CPU | shiangyuhou | REVIEW | 2026-12-19 18:00 | 2026-12-20 20:00 | A | 2026-12-18 15:59 | A 已核對 72276c5，0° 與 CPU-01 逐欄一致，主機複測 11/11 通過。[PR #9](https://github.com/anthonyqwo/synth-scoliosis-gait/pull/9)（72 列，0 失敗，0° 24 列回歸一致，11/11 測試通過，`reports/b/CAM-01-f818a54/`） |
+| GPU-01 | E12 已知偏航批次配準，36 列及環境檔 | B GPU | shiangyuhou | DONE | 2026-12-19 10:00 | 2026-12-19 20:00 | A | 2026-12-18 20:02 | 已合併 [PR #3](https://github.com/anthonyqwo/synth-scoliosis-gait/pull/3)（`6cd517f`，Tesla T4，36 列，0 失敗，`reports/b/GPU-01-4d13567/`） |
+| CPU-01 | E11／E12 幾何基準，24 列及環境檔 | B CPU | shiangyuhou | DONE | 2026-12-19 10:00 | 2026-12-19 18:00 | A | 2026-12-18 20:02 | 已合併 [PR #6](https://github.com/anthonyqwo/synth-scoliosis-gait/pull/6)（`5e25097`，24 列，0 失敗，`reports/b/e11-19f9393/`） |
+| CAM-01 | 擴充 CPU 偏航試驗，72 列，0° 回歸檢查 | B CPU | shiangyuhou | DONE | 2026-12-19 18:00 | 2026-12-20 20:00 | A | 2026-12-18 20:02 | 已合併 [PR #9](https://github.com/anthonyqwo/synth-scoliosis-gait/pull/9)（`bbe4622`，72 列，0 失敗，11/11 測試通過，`reports/b/CAM-01-f818a54/`） |
+| SKEL-01 | V2.0 SKEL v1.1 脊椎與胸廓控制力量化（零變形、單節／雙段彎曲、C/S 型曲線擬合上限與體表反應） | B CPU/GPU | shiangyuhou | CLAIMED | 2026-12-19 12:00 | 2026-12-19 20:00 | A | 2026-12-18 20:02 | 預計 2026-12-18 20:05 開跑；僅需本機私有 SKEL v1.1 + AASCE XML，產出彙總表與環境檔至 `reports/b/SKEL-01-<短commit>/` |
 
 ## 認領與交接
 
