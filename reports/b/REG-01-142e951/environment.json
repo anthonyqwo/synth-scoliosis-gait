@@ -1,0 +1,11 @@
+{
+  "commit": "142e9511a62e12e4ee00373327b132b3c58ef958",
+  "dirty": false,
+  "python": "3.10.12",
+  "os": "Linux",
+  "numpy": "2.2.6",
+  "scipy": "1.15.3",
+  "template_n": 428,
+  "test_n": 107,
+  "failed": 0
+}
