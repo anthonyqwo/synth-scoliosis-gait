@@ -125,11 +125,15 @@ def generate(body, curves, clips, plan, spec, label, index, shape, attempt=0):
     distance = rng.uniform(1.4, 4.2)
     views = [0] if spec.get('front') else plan['views']
     seq = silhouettes(vertices, body.faces, shape, views, distance)
-    if spec.get('noise', True):
-        kernel = np.ones((3, 3), np.uint8)
-        for frame in seq:
+    kernel = np.ones((3, 3), np.uint8)
+    for frame in seq:
+        if spec.get('noise', True):
             edge = cv2.morphologyEx(frame, cv2.MORPH_GRADIENT, kernel)
             frame[(edge > 0) & (rng.random(shape) < 0.035)] ^= 255
+        # Soften the mask after edge jitter, matching the grayscale boundary
+        # and foreground area observed on the real training split.
+        soft = cv2.GaussianBlur(frame.astype(np.float32), (7, 7), 0.75)
+        frame[:] = np.clip((soft - 105) * 5 + 127, 0, 255).astype(np.uint8)
     if not seq.any(axis=(1, 2)).all():
         raise ValueError(f"Empty silhouette for {clip}")
     meta = dict(label=label, curve=curve.name, mirror=mirror, target=angle,
@@ -255,12 +259,19 @@ def prepare(plan, keys, check_only=False):
             continue
         if spec.get('bam'):
             cfg['model_cfg']['model'] = 'ScoNetBAM'
+        if 'synthetic_ids' in spec:
+            cfg['trainer_cfg']['sampler'].update(type='SourceBalancedSampler',
+                targets=targets(counts, {'ratio':spec['ratio']}), synthetic_ids=spec['synthetic_ids'])
         if len(chosen) != len(set(chosen)) or set(chosen).intersection(test):
             raise ValueError("Duplicate IDs or test leakage")
         OUT.mkdir(parents=True, exist_ok=True)
         partition = OUT / f'{key}.json'
         dump(partition, dict(TRAIN_SET=chosen, TEST_SET=test))
         data.update(dataset_root=dataset.as_posix(), dataset_partition=partition.as_posix(), num_workers=0)
+        if plan.get('cache'):
+            data['cache'] = True
+        if plan.get('batch'):
+            cfg['trainer_cfg']['sampler']['batch_size'] = plan['batch']
         for section in ('trainer_cfg', 'evaluator_cfg'):
             cfg[section]['save_name'] = spec['name']
         cfg['trainer_cfg']['save_iter'] = 2000

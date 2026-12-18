@@ -122,8 +122,14 @@ def silhouettes(vertices, faces, shape=(64, 64), views=(0, 180), distance=3.0):
             xy *= (2 * h - 1) / span
             xy[:, 0] += 2 * w
             mask = np.zeros((2 * h, 4 * w), np.uint8)
-            triangles = np.rint(xy).astype(np.int32)[faces]
-            for tri in triangles:
+            points = np.rint(xy).astype(np.int32)
+            triangles = points[faces]
+            # Subpixel triangles spanning at most a 2x2 pixel block cover
+            # only their rounded vertices. Draw those vertices in one pass.
+            inside = (points[:, 0] >= 0) & (points[:, 0] < mask.shape[1])
+            mask[points[inside, 1], points[inside, 0]] = 255
+            large = (np.ptp(triangles, axis=1) > 1).any(axis=1)
+            for tri in triangles[large]:
                 cv2.fillConvexPoly(mask, tri, 255)
             center = int(np.searchsorted(mask.sum(0).cumsum(), mask.sum() / 2))
             left = np.clip(center - w, 0, 2 * w)

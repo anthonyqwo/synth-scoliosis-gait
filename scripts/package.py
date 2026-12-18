@@ -5,7 +5,8 @@ from zipfile import ZipFile, ZIP_DEFLATED
 
 ROOT = Path(__file__).resolve().parents[1]
 UP = 'third_party/OpenGait/'
-INCLUDE = ['README.md', 'requirements.txt', 'constraints.txt', 'pipeline.py', 'test_pipeline.py',
+INCLUDE = ['README.md', 'RESEARCH_PLAN_3D.md', 'research/README.md', 'research/*.py',
+           'requirements.txt', 'constraints.txt', 'pipeline.py', 'test_pipeline.py',
            'data/README.md', 'scripts/*.py', 'synthgait/*.py', 'configs/experiments.yaml',
            'configs/sconet/*.yaml', UP+'README.md', UP+'opengait/**/*.py',
            UP+'configs/default.yaml', UP+'datasets/Scoliosis1K/*.json', UP+'datasets/Scoliosis1K/README.md']

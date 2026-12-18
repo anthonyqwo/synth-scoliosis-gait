@@ -22,7 +22,7 @@ def select(plan, names):
     result = []
     for name in names:
         if name == 'all':
-            result.extend(k for k in keys if not k.startswith('VAL') and k != 'FT')
+            result.extend(k for k in keys if not k.startswith('VAL') and k not in ('FT', 'E9'))
         elif name == 'VAL':
             result.extend(k for k in keys if k.startswith('VAL'))
         elif name in keys:
@@ -134,9 +134,16 @@ def main():
     parser.add_argument('experiments', nargs='*', default=['E1'])
     parser.add_argument('--seeds', type=int, nargs='+', default=[0])
     parser.add_argument('--phase', choices=['train','test','both'], default='both')
+    parser.add_argument('--batch', type=int, nargs=2, metavar=('IDS', 'CLIPS'),
+                        help='Override triplet batch dimensions during prepare')
+    parser.add_argument('--cache', action='store_true', help='Cache PKLs in host RAM during training and evaluation')
     args = parser.parse_args()
     plan = yaml.safe_load(Path('configs/experiments.yaml').read_text(encoding='utf-8'))
     keys = select(plan, args.experiments)
+    if args.batch or args.cache:
+        if args.command != 'prepare' or (args.batch and min(args.batch) < 2):
+            parser.error('Use --batch P K (both >=2) and --cache with prepare only')
+        plan.update(batch=args.batch, cache=args.cache)
     if args.command in ('check','prepare'):
         prepare(plan, keys, check_only=args.command=='check')
     elif args.command == 'run':

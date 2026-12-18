@@ -31,6 +31,38 @@ class RepeatSampler(sampler.TripletSampler):
             yield indices
 
 
+class SourceBalancedSampler(RepeatSampler):
+    """Draw classes as in E2, then choose synthetic positions independently."""
+    def __init__(self, dataset, batch_size, targets, synthetic_ids=1, batch_shuffle=False):
+        super().__init__(dataset, batch_size, targets, batch_shuffle)
+        p, _ = batch_size
+        if not 0 < synthetic_ids < p:
+            raise ValueError("Need both sources in each batch")
+        self.synthetic_ids = synthetic_ids
+        self.strata = {}
+        for name, group in self.groups.items():
+            for synthetic in (False, True):
+                # OpenGait prefixes each training ID with the dataset name.
+                ids = [pid for pid in group if pid.split('-')[-1].startswith('S_') == synthetic]
+                if len(ids) < (synthetic_ids if synthetic else p - synthetic_ids):
+                    raise ValueError(f"Too few {name} sequences for source {synthetic}")
+                self.strata[name, synthetic] = ids
+
+    def __iter__(self):
+        p, k = self.batch_size
+        while True:
+            classes = random.sample(self.pool, p)
+            synthetic = set(random.sample(range(p), self.synthetic_ids))
+            pairs = [(cls, i in synthetic) for i, cls in enumerate(classes)]
+            indices = []
+            for pair, group in self.strata.items():
+                for pid in random.sample(group, pairs.count(pair)):
+                    indices.extend(random.choices(self.dataset.indices_dict[pid], k=k))
+            if self.batch_shuffle:
+                random.shuffle(indices)
+            yield indices
+
+
 class WeightedCE(losses.CrossEntropyLoss):
     def __init__(self, weights, scale=16, loss_term_weight=1., log_accuracy=True):
         super().__init__(scale=scale, loss_term_weight=loss_term_weight, log_accuracy=log_accuracy)
@@ -63,5 +95,6 @@ class ScoNetBAM(models.ScoNet):
 
 def install():
     sampler.RepeatSampler = RepeatSampler
+    sampler.SourceBalancedSampler = SourceBalancedSampler
     losses.WeightedCE = WeightedCE
     models.ScoNetBAM = ScoNetBAM

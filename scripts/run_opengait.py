@@ -5,7 +5,7 @@ OpenGait's ``opengait/main.py`` expects to be started through
 This launcher keeps the submodule untouched and instead:
 
 * runs from the project root, so ``output/`` and config paths live in this repo;
-* starts a one-process "distributed" group (gloo on Windows, nccl elsewhere);
+* uses single-rank operations on Windows and a one-process NCCL group elsewhere;
 * lets you choose the random seed (upstream always uses seed = rank = 0) and
   appends ``_seed<N>`` to ``save_name`` so runs do not overwrite each other.
 
@@ -61,10 +61,9 @@ def setup_single_process_ddp():
     if sys.platform != "win32":
         return
 
-    orig_init = dist.init_process_group
-
     def init_process_group(backend=None, *args, **kwargs):
-        return orig_init("gloo", *args, **kwargs)
+        # Windows has no NCCL. This launcher never wraps the model in DDP.
+        return None
 
     # gloo cannot all_gather / broadcast CUDA tensors; with one process both
     # operations are the identity, so short-circuit them.
@@ -75,9 +74,10 @@ def setup_single_process_ddp():
         return None
 
     dist.init_process_group = init_process_group
+    dist.get_world_size = lambda group=None: 1
+    dist.get_rank = lambda group=None: 0
     dist.all_gather = all_gather
     dist.broadcast = broadcast
-    torch.distributed.init_process_group = init_process_group
 
 
 def main():
@@ -86,6 +86,8 @@ def main():
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--iter", type=int, default=0)
     parser.add_argument("--features", action="store_true")
+    parser.add_argument("--train-diagnostic", choices=["full", "sample30"],
+                        help="Evaluate training IDs only, saving outside official results")
     parser.add_argument("--init-weights")
     args, passthrough = parser.parse_known_args()
 
@@ -110,6 +112,18 @@ def main():
     import yaml
     cfg = yaml.safe_load(resolved.read_text(encoding="utf-8"))
     data = cfg["data_cfg"]
+    if args.train_diagnostic:
+        import json
+        if args.features or "--phase" not in passthrough or passthrough[passthrough.index("--phase")+1] != "test":
+            parser.error("Training diagnostics require --phase test without --features")
+        ids = json.loads(Path(data["dataset_partition"]).read_text())["TRAIN_SET"]
+        split = resolved.with_suffix(".diagnostic.json")
+        split.write_text(json.dumps(dict(TRAIN_SET=[], TEST_SET=ids)))
+        data["dataset_partition"] = str(split)
+        if args.train_diagnostic == "sample30":
+            cfg["evaluator_cfg"]["sampler"].update(sample_type="fixed_unordered", frames_num_fixed=30)
+        resolved = resolved.with_suffix(".diagnostic.yaml")
+        resolved.write_text(yaml.safe_dump(cfg), encoding="utf-8")
     if args.iter:
         passthrough.extend(["--iter", str(args.iter)])
     setup_single_process_ddp()
@@ -138,6 +152,8 @@ def main():
     if args.features:
         from synthgait.metrics import install_features
         install_features(folder / "features")
+    elif args.train_diagnostic:
+        install_evaluator(folder / f"train_diagnostic_{args.train_diagnostic}_{args.iter or ev['restore_hint']:05d}")
     else:
         install_evaluator(folder / f"eval_{args.iter or ev['restore_hint']:05d}")
 

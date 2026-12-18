@@ -50,7 +50,7 @@ class PipelineTests(unittest.TestCase):
     def test_opengait(self):
         sys.path.insert(0, str(ROOT/'third_party/OpenGait/opengait'))
         import torch
-        from synthgait.extensions import install, WeightedCE, RepeatSampler
+        from synthgait.extensions import install, WeightedCE, RepeatSampler, SourceBalancedSampler
         from synthgait.metrics import install_evaluator
         from evaluation import evaluator
         from utils import get_msg_mgr
@@ -62,6 +62,17 @@ class PipelineTests(unittest.TestCase):
         with patch('torch.distributed.get_rank',return_value=0), patch('torch.distributed.get_world_size',return_value=1):
             batch = next(iter(RepeatSampler(dataset,[8,2],dict(negative=10,neutral=5,positive=5))))
         self.assertEqual(len(set(batch)),8)
+        ids = [f'Scoliosis1K-{i}' for i in range(30)] + [f'Scoliosis1K-S_{i}' for i in range(30)]
+        dataset = SimpleNamespace(label_set=ids, types_list=list(CLASSES)*20,
+                                  indices_dict={pid:[i] for i,pid in enumerate(ids)})
+        with patch('torch.distributed.get_rank',return_value=0), patch('torch.distributed.get_world_size',return_value=1):
+            sampler = SourceBalancedSampler(dataset,[8,4],dict(negative=10,neutral=5,positive=5))
+        batches = iter(sampler)
+        for _ in range(100):
+            batch = next(batches)
+            self.assertEqual(len(set(batch)),8)
+            self.assertEqual(sum(i >= 30 for i in batch),4)
+            self.assertTrue(all(batch.count(i)==4 for i in set(batch)))
         with temp_root(), patch('torch.distributed.get_rank',return_value=0):
             get_msg_mgr().init_logger('.',False)
             install_evaluator(Path('eval'))
