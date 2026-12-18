@@ -2,6 +2,7 @@ import unittest
 import numpy as np
 from scipy.spatial.transform import Rotation
 from .bench_geometry import evaluate
+from .drr_recovery import solve_drr_comparison, summarize_drr, verify_undeformed_projection
 from .register import KEEP, fit, pose
 from .warp import transform,alignment
 from .source import frames
@@ -62,3 +63,20 @@ class V2Tests(unittest.TestCase):
         changed = fit(gt, template, 42, camera=cam)
         np.testing.assert_allclose(original[0], changed[0])
         np.testing.assert_allclose(original[1][0][2], changed[1][0][2])
+
+    def test_drr_recovery_synthetic_comparison(self):
+        rng = np.random.default_rng(7)
+        pts0 = rng.uniform(-0.035, 0.035, size=(17, 64, 3)).astype(np.float32)
+        mu0 = rng.uniform(0.8, 2.2, size=(17, 64)).astype(np.float32)
+        pts1 = (pts0 * np.array([1.08, 0.94, 1.05], dtype=np.float32))
+        mu1 = np.clip(mu0 * 0.95 + 0.05, 0.5, 2.5).astype(np.float32)
+        chk = verify_undeformed_projection(pts0, mu0, device="cpu")
+        self.assertGreater(chk["fg_frac"], 0.05)
+        rows = solve_drr_comparison(pts0, mu0, 420.0, pts1, mu1, 450.0, device="cpu", quick=True)
+        # 1 seed x 2 modes x 3 yaws x 2 losses = 12 rows
+        self.assertEqual(len(rows), 12)
+        self.assertEqual({r["loss_type"] for r in rows}, {"mask", "density"})
+        self.assertEqual({r["template_mode"] for r in rows}, {"same", "cross"})
+        self.assertEqual(sum(r["failed"] for r in rows), 0)
+        summary = summarize_drr(rows)
+        self.assertTrue(all("img_ncc_mean" in s and "elapsed_sec_mean" in s for s in summary))
