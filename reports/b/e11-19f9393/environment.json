@@ -1,0 +1,10 @@
+{
+  "commit": "19f9393c6bb89fe4077f835712357efdaf1d5332",
+  "dirty": false,
+  "python": "3.10.12",
+  "numpy": "2.2.6",
+  "scipy": "1.15.3",
+  "rows": 24,
+  "failed": 0,
+  "reference_length_mm": 400
+}
