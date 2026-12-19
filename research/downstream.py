@@ -9,7 +9,7 @@ import numpy as np
 from pipeline import paths
 from scripts.verify_real import LABELS, verify_predictions
 
-KEYS = ('E1','E2','E3','E9','E12')
+KEYS = ('E1','E2','E3','E9','E12','HYB02','E15')
 METRICS = ('accuracy','macro_precision','macro_recall','macro_f1',
            'recall_negative','recall_neutral','recall_positive','sensitivity','specificity')
 OUT = Path('output/v2/downstream')
@@ -134,7 +134,7 @@ def main():
     data = list(local_rows())
     if args.peer:
         for r in json.loads(args.peer.read_text(encoding='utf8')):
-            if r['classes']!=LABELS or r['model'] not in ('E2','E3'):
+            if r['classes']!=LABELS or r['model'] not in ('E1','E2','E3','E15'):
                 raise ValueError('Check peer baseline and class order')
             data.append((r['model'],r['seed'],r['confusion_matrix'],'B'))
     rows,summary,paired = summarize(data)

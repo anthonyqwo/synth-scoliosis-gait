@@ -1,5 +1,17 @@
 [
   {
+    "model": "E1",
+    "seed": 1,
+    "classes": ["negative", "neutral", "positive"],
+    "confusion_matrix": [[204, 0, 0], [95, 29, 2], [130, 1, 288]]
+  },
+  {
+    "model": "E1",
+    "seed": 2,
+    "classes": ["negative", "neutral", "positive"],
+    "confusion_matrix": [[204, 0, 0], [91, 29, 6], [84, 1, 334]]
+  },
+  {
     "model": "E3",
     "seed": 1,
     "classes": ["negative", "neutral", "positive"],
