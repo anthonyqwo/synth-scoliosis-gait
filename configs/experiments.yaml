@@ -24,6 +24,9 @@ experiments:
   E8_mix: {name: E8_mix, mode: mix, ratio: 2, bam: true}
   # Exploratory follow-up after the first E4 run, outside the original plan.
   E9: {name: E9_source_balanced, mode: mix, ratio: 2, negative_extra: 0.15, synthetic_ids: 1}
+  # V3: same-class mixing of real sequences in feature space, sampled like E2.
+  E18: {name: E18_setmix, mode: repeat, ratio: 2, feature_mix: max}
+  E19: {name: E19_lerp, mode: repeat, ratio: 2, feature_mix: lerp}
   FT: {name: FT_from_E6, mode: real}
   VAL4: {name: VAL4, mode: mix, ratio: 4, validation: true}
   VAL2: {name: VAL2, mode: mix, ratio: 2, validation: true}

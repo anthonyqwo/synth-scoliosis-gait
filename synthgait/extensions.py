@@ -5,6 +5,9 @@ import torch
 import torch.nn.functional as F
 from data import sampler
 from modeling import losses, models
+from einops import rearrange
+
+from .mixing import mix, partners
 
 
 class RepeatSampler(sampler.TripletSampler):
@@ -93,8 +96,47 @@ class ScoNetBAM(models.ScoNet):
         return out
 
 
+class ScoNetMix(models.ScoNet):
+    """ScoNet whose classifier also sees same-class mixes of real sequences.
+
+    Training only, and only the softmax branch: the triplet loss still gets
+    the unmixed embeddings. No extra parameters, so evaluation and
+    checkpoints are identical to ScoNet.
+    """
+    def build_network(self, model_cfg):
+        super().build_network(model_cfg)
+        self.feature_mix = model_cfg['feature_mix']
+
+    def forward(self, inputs):
+        if not self.training:
+            return super().forward(inputs)
+        ipts, pids, labels, _, seqL = inputs
+        classes = {'negative': 0, 'neutral': 1, 'positive': 2}
+        label_ids = torch.tensor([classes[x] for x in labels], device=pids.device)
+        sils = ipts[0]
+        sils = sils.unsqueeze(1) if sils.dim() == 4 else rearrange(sils, 'n s c h w -> n c s h w')
+        pooled = self.TP(self.Backbone(sils), seqL, options={"dim": 2})[0]  # [n, c, h, w]
+        n = pooled.shape[0]
+        source, partner = partners(label_ids, pids)
+        if len(source):
+            source, partner = source.to(pooled.device), partner.to(pooled.device)
+            pooled = torch.cat([pooled, mix(pooled[source], pooled[partner], self.feature_mix)])
+            label_ids = torch.cat([label_ids, label_ids[source]])
+        embed = self.FCs(self.HPP(pooled))
+        _, logits = self.BNNecks(embed)
+        return {
+            'training_feat': {
+                'triplet': {'embeddings': embed[:n], 'labels': pids},
+                'softmax': {'logits': logits, 'labels': label_ids},
+            },
+            'visual_summary': {'image/sils': rearrange(sils, 'n c s h w -> (n s) c h w')},
+            'inference_feat': {'embeddings': logits[:n]},
+        }
+
+
 def install():
     sampler.RepeatSampler = RepeatSampler
     sampler.SourceBalancedSampler = SourceBalancedSampler
     losses.WeightedCE = WeightedCE
     models.ScoNetBAM = ScoNetBAM
+    models.ScoNetMix = ScoNetMix

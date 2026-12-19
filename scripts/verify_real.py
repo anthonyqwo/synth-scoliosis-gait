@@ -84,7 +84,7 @@ def verify_predictions(folder, truth):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('key', choices=['E1', 'E2', 'E3', 'E4', 'E7_negative', 'E9', 'E12'])
+    parser.add_argument('key', choices=['E1', 'E2', 'E3', 'E4', 'E7_negative', 'E9', 'E12', 'E18', 'E19'])
     parser.add_argument('--data-only', action='store_true')
     parser.add_argument('--seed', type=int, default=0)
     args = parser.parse_args()
@@ -120,7 +120,7 @@ def main():
         print(args.key, 'verified official test set', len(truth))
         return
     name = cfg['trainer_cfg']['save_name'] + f'_seed{args.seed}'
-    folder = Path('output/Scoliosis1K/ScoNet') / name
+    folder = Path('output/Scoliosis1K') / cfg['model_cfg']['model'] / name
     digest = hashlib.sha256(path.read_bytes() + split.read_bytes()).hexdigest()
     stamp = json.loads((folder / 'run.json').read_text())
     if stamp != dict(key=args.key, seed=args.seed, total=20000, digest=digest):

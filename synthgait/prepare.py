@@ -259,6 +259,10 @@ def prepare(plan, keys, check_only=False):
             continue
         if spec.get('bam'):
             cfg['model_cfg']['model'] = 'ScoNetBAM'
+        if spec.get('feature_mix'):
+            if mode != 'repeat':
+                raise ValueError('feature_mix needs the class-balanced repeat sampler')
+            cfg['model_cfg'].update(model='ScoNetMix', feature_mix=spec['feature_mix'])
         if 'synthetic_ids' in spec:
             cfg['trainer_cfg']['sampler'].update(type='SourceBalancedSampler',
                 targets=targets(counts, {'ratio':spec['ratio']}), synthetic_ids=spec['synthetic_ids'])

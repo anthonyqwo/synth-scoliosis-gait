@@ -22,10 +22,10 @@ def select(plan, names):
     result = []
     for name in names:
         if name == 'all':
-            result.extend(k for k in keys if not k.startswith('VAL') and k not in ('FT', 'E9'))
+            result.extend(k for k in keys if not k.startswith('VAL') and k not in ('FT', 'E9', 'E18', 'E19'))
         elif name == 'VAL':
             result.extend(k for k in keys if k.startswith('VAL'))
-        elif name == 'E12':
+        elif name in ('E12', 'HYB02'):
             result.append(name)
         elif name in keys:
             result.append(name)
@@ -146,6 +146,8 @@ def main():
     keys = select(plan, args.experiments)
     if 'E12' in keys and args.command != 'run':
         parser.error('Prepare E12 using python -m research.generate, then run E12 explicitly')
+    if 'HYB02' in keys and args.command != 'run':
+        parser.error('Prepare HYB02 using python -m research.hyb02_prepare, then run HYB02 explicitly')
     if args.batch or args.cache:
         if args.command != 'prepare' or (args.batch and min(args.batch) < 2):
             parser.error('Use --batch P K (both >=2) and --cache with prepare only')

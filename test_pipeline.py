@@ -79,6 +79,32 @@ class PipelineTests(unittest.TestCase):
             evaluator.evaluate_scoliosis(dict(embeddings=np.eye(3)[:,:,None], types=CLASSES,
                                               labels=['1','2','3'],views=['000_180']*3),'Scoliosis1K')
             self.assertEqual(json.loads(Path('eval/metrics.json').read_text())['metrics']['accuracy'],1)
+        # ScoNetMix on CPU: mixed samples reach only the softmax branch, eval matches ScoNet.
+        from modeling import models
+        cfg = yaml.safe_load((ROOT/'configs/sconet/e1_real_118.yaml').read_text(encoding='utf-8'))['model_cfg']
+        cfg['feature_mix'] = 'max'
+        net = object.__new__(models.ScoNetMix)
+        torch.nn.Module.__init__(net)
+        net.build_network(cfg)
+        sils = torch.rand(8,6,64,44)
+        pids = torch.tensor([0,0,1,1,2,2,3,3])
+        labels = ['negative']*4 + ['positive']*4
+        net.train()
+        out = net(([sils], pids, labels, None, None))['training_feat']
+        self.assertEqual(out['triplet']['embeddings'].shape[0],8)
+        self.assertEqual(out['softmax']['logits'].shape[0],16)
+        self.assertEqual(out['softmax']['labels'].tolist(),[0]*4+[2]*4+[0]*4+[2]*4)
+        out['softmax']['logits'].sum().backward()
+        self.assertTrue(all(p.grad is not None for p in net.Backbone.parameters()))
+        plain = object.__new__(models.ScoNet)
+        torch.nn.Module.__init__(plain)
+        plain.build_network(cfg)
+        plain.load_state_dict(net.state_dict())
+        net.eval(); plain.eval()
+        with torch.no_grad(), patch('torch.Tensor.cuda', lambda self, *a, **k: self):
+            a = net(([sils], pids, labels, None, None))['inference_feat']['embeddings']
+            b = plain(([sils], pids, labels, None, None))['inference_feat']['embeddings']
+        self.assertTrue(torch.equal(a,b))
         self.assertFalse(torch.cuda.is_initialized())
 
     def test_mesh(self):
@@ -126,6 +152,28 @@ class PipelineTests(unittest.TestCase):
             self.assertAlmostEqual(meta['target'],meta['mesh_angle'])
             json.dumps(meta)
 
+    def test_feature_mix(self):
+        import torch
+        from synthgait.mixing import mix, partners
+        labels = torch.tensor([0,0,0,0,1,1,2,2,2,2])
+        pids = torch.tensor([0,0,1,1,2,2,3,3,4,4])
+        g = torch.Generator().manual_seed(0)
+        source, partner = partners(labels, pids, g)
+        # Class 1 has a single identity in this batch, so it gets no partner.
+        self.assertEqual(sorted(source.tolist()), [0,1,2,3,6,7,8,9])
+        self.assertTrue((labels[source] == labels[partner]).all())
+        self.assertTrue((pids[source] != pids[partner]).all())
+        frames = torch.rand(10,7,3,4,4)                      # [n, frames, c, h, w]
+        pooled = frames.max(1).values
+        joined = torch.cat([frames[source], frames[partner]],1).max(1).values
+        self.assertTrue(torch.equal(mix(pooled[source], pooled[partner], 'max'), joined))
+        blend = mix(pooled[source], pooled[partner], 'lerp', g)
+        low, high = torch.minimum(pooled[source],pooled[partner]), torch.maximum(pooled[source],pooled[partner])
+        self.assertTrue(((blend >= low-1e-6) & (blend <= high+1e-6)).all())
+        plan = yaml.safe_load((ROOT / 'configs/experiments.yaml').read_text(encoding='utf-8'))
+        self.assertNotIn('E18', select(plan,['all']))
+        self.assertEqual(plan['experiments']['E18']['feature_mix'],'max')
+
     def test_experiments(self):
         plan = yaml.safe_load((ROOT / 'configs/experiments.yaml').read_text(encoding='utf-8'))
         self.assertEqual(prep.targets({'negative':596},plan['experiments']['E4'])['neutral'],298)
@@ -152,6 +200,10 @@ class PipelineTests(unittest.TestCase):
                  patch.object(prep,'tqdm',side_effect=lambda x,**kw:x):
                 prep.prepare(plan,select(plan,['all']))
                 prep.prepare(plan,['E4'])
+                prep.prepare(plan,['E18'])
+            mixed = yaml.safe_load((prep.OUT/'E18.yaml').read_text())
+            self.assertEqual(mixed['model_cfg']['model'],'ScoNetMix')
+            self.assertEqual(mixed['trainer_cfg']['sampler']['type'],'RepeatSampler')
             for key in select(plan,['all']):
                 split = json.loads((prep.OUT/f'{key}.json').read_text())
                 self.assertEqual(split['TEST_SET'],test)
