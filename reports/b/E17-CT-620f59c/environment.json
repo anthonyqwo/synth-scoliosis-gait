@@ -1,0 +1,46 @@
+{
+  "task_id": "E17-CT",
+  "commit": "620f59c227b23ecd01e534f37cb20c950cfc6075",
+  "dirty": false,
+  "device": "cuda",
+  "gpu": "Tesla T4",
+  "cuda": "12.1",
+  "torch": "2.5.1+cu121",
+  "python": "3.10.12",
+  "os": "Linux",
+  "numpy": "2.2.6",
+  "scipy": "1.15.3",
+  "nibabel": "5.4.2",
+  "detector_shape": [
+    96,
+    64
+  ],
+  "points_per_vertebra": 384,
+  "projection_model": "orthographic_parallel_beam_line_integral_density",
+  "target_image_mode": "fixed_density_drr",
+  "init_mode": "2d_target_image_only_no_gt_leakage",
+  "n_templates": 5,
+  "same_pairs": 5,
+  "cross_pairs": 20,
+  "n_curve_pairs": 6,
+  "target_cobbs_deg": [
+    15.0,
+    25.0,
+    35.0
+  ],
+  "curve_kinds": [
+    "C",
+    "S"
+  ],
+  "rows": 900,
+  "summary_rows": 12,
+  "failed": 0,
+  "total_elapsed_sec": 90.28,
+  "undeformed_check_passed": true,
+  "undeformed_fg_frac_min": 0.2035,
+  "limitations": [
+    "Orthographic parallel-beam camera (no cone-beam perspective magnification).",
+    "Isolated vertebral masks only (excludes ribs, soft tissue, and scatter).",
+    "Synthetic deformations of VerSe templates with coupled axial rotation (no paired clinical X-ray GT)."
+  ]
+}
