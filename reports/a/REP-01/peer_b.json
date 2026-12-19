@@ -10,5 +10,17 @@
     "seed": 2,
     "classes": ["negative", "neutral", "positive"],
     "confusion_matrix": [[195, 1, 8], [49, 69, 8], [18, 2, 399]]
+  },
+  {
+    "model": "E2",
+    "seed": 1,
+    "classes": ["negative", "neutral", "positive"],
+    "confusion_matrix": [[201, 3, 0], [48, 77, 1], [39, 2, 378]]
+  },
+  {
+    "model": "E2",
+    "seed": 2,
+    "classes": ["negative", "neutral", "positive"],
+    "confusion_matrix": [[201, 3, 0], [51, 75, 0], [46, 4, 369]]
   }
 ]
