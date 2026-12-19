@@ -2,7 +2,7 @@
 
 **最新計畫（2026-12-19）**　E9 已完成 20,000 步與 749 筆驗證，其餘舊版訓練繼續暫緩。新版先驗證兩件事：能否從投影估出合理的三維姿態，以及模型能否從步態辨識彎曲程度。首輪 GPU 與 CPU 驗證已合併。[SYN-01](https://github.com/anthonyqwo/synth-scoliosis-gait/pull/19) 已生成 537 段，另完成 267 段真實步態變形。E9 seed 1 已驗證（Macro F1 72.08%，seed 0 與 1 平均 69.07%）。E12 seed 0 已用[低顯存模式](https://github.com/anthonyqwo/synth-scoliosis-gait/pull/31) 開始訓練。最新認領與審查狀態見[任務表](TASKS.md)。
 
-[完整研究計畫](RESEARCH_PLAN_3D.md) · [新舊方法比較、數據與重現指令](research/README.md) · [任務表](TASKS.md) · [雙機操作手冊](TEAM.md) · [提交規範](CONTRIBUTING.md)
+[V3 計畫：留在真實資料空間](RESEARCH_PLAN_V3.md) · [完整研究計畫](RESEARCH_PLAN_3D.md) · [新舊方法比較、數據與重現指令](research/README.md) · [任務表](TASKS.md) · [雙機操作手冊](TEAM.md) · [提交規範](CONTRIBUTING.md)
 
 [Agent 交接指南](HANDOFF.md) 包含本機工作樹、程序核對、接續指令與待整合 PR。交接前先讀取最新任務表。
 

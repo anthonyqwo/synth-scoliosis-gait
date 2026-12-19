@@ -88,3 +88,52 @@ PR 標題用 `feat(e12): CAM-01 compare camera yaw against baseline`。這是開
 2. 先跑完 `& $py -m research.frozen` 再跑 `& $py -m research.signal`，核對配對樣本和分折。凍結特徵曾看過部分同一批訓練人物，列作輔助證據。僅報告彙總。
 3. B 負責維持 `full_landmarks.npz` 的 pose_parameters 為 N×17×6，T1 到 L5，前三欄為按脊椎長度正規化的 XYZ，後三欄為 SciPy xyz 弧度，另有 invalid 遮罩。這是本機介面。A 合併後在本機重建，執行 `& $py -m research.transfer`，不經 Git 搬動個案資料。
 4. A 與 B 共同看 E16 來源差異、角度訊號和幾何誤差，再決定是否擴大生成。未確認前不排新版整批 GPU 訓練。
+
+## V3 真實空間實驗
+
+背景與判定條件見 [V3 計畫](RESEARCH_PLAN_V3.md)。A 主機的 GPU 與額度已用完，E18、E19 和 HYB-02 的訓練由 B 優先認領。每個任務一個種子，先在[任務表](TASKS.md)認領並合併後再跑。
+
+### E18 與 E19
+
+需要 Python 3.10、單張 NVIDIA GPU、完整環境，以及已解壓的 Scoliosis1K 剪影。不需要 SMPL-X、AMASS、AASCE 或姿態檔，也不產生新資料。協定與 E2 相同：官方 118、每批 8×4、30 幀、20,000 步。T4 上一個種子約 4 小時。
+
+```powershell
+git switch main
+git pull --ff-only
+git switch -c b/e18-00
+$py = ".\.venv\Scripts\python.exe"
+& $py -m unittest -q test_pipeline
+& $py pipeline.py prepare E18 E19 --batch 8 4 --cache
+& $py pipeline.py run E18 --seeds 0
+& $py scripts/verify_real.py E18 --seed 0
+```
+
+E19 把 `E18` 換成 `E19`，其他種子改 `--seeds`。prepare 只需做一次，重做前先確認沒有訓練正在使用 `output/prepared/`。中斷後重下同一行 run 會從最新 checkpoint 接續，並在報告註明恢復步數。若啟用 `GAIT_RECOMPUTE`，在環境檔註明。
+
+驗收：
+
+- `test_pipeline` 全數通過。
+- `output/prepared/E18.yaml` 的 model 為 ScoNetMix、sampler 為 RepeatSampler，切分與 `output/prepared/E2.json` 相同。
+- 跑滿 20,000 步，`verify_real.py` 通過（749 筆，陰性 204、中性 126、陽性 419）。
+- 回報準確率、Macro F1、三類召回率，以及與同種子 E2 的差值。
+
+回傳：把結果目錄 `output/Scoliosis1K/ScoNetMix/<名稱>_seed<N>/eval_20000/metrics.json` 和環境檔複製到 `reports/b/E18-00-<短commit>/`，格式比照 `reports/b/E2-01-3b3f8a3/`。不要提交 predictions.csv、checkpoint、log 或任何剪影。提交訊息如 `results(e18): E18-00 report seed 0 metrics`。
+
+### HYB-02
+
+需要 B 本機已有 E9 與 E12 的完整準備結果（AASCE、SMPL-X、CMU 動作、Scoliosis1K 剪影與姿態）。HYB02-P 先依[研究指南](research/README.md)的 SYN-01 與 HYB-01 兩節重建前置資料，再執行：
+
+```powershell
+& $py -m unittest -q research.test_v23 research.test_hybrid
+& $py -m research.hyb02_prepare
+Get-Content output/v2/HYB02/prepare_summary.json
+& $py pipeline.py run HYB02 --seeds 0
+```
+
+驗收：
+
+- prepare_summary.json 的 n 為 537。
+- `output/prepared/HYB02.yaml` 除 dataset_root 與 save_name 外與 E9.yaml 相同。
+- 跑滿 20,000 步，metrics.json 的 n 為 749，混淆矩陣各列總和為 204、126、419。
+
+只回傳 metrics.json、prepare_summary.json 與環境檔到 `reports/b/HYB02-<編號>-<短commit>/`。若 B 無法重建前置資料，在任務表標 BLOCKED 並寫明缺哪一步，不要改用其他資料代替。A 主機已有一份準備好的 HYB-02 資料，可由兩人私下以授權允許的方式搬移，不經 Git。
