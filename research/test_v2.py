@@ -15,10 +15,11 @@ from .drr_recovery import (
     summarize_drr,
     verify_undeformed_projection,
 )
+from .e17_ct_drr import curve_to_ctrl, select_paired_curves, solve_e17_ct_drr, summarize_e17_ct
 from .register import KEEP, fit, pose
 from .warp import transform,alignment
 from .source import frames
-from synthgait.curves import sine_curve
+from synthgait.curves import SpineCurve, sine_curve
 
 
 class V2Tests(unittest.TestCase):
@@ -173,3 +174,35 @@ class V2Tests(unittest.TestCase):
         summary = summarize_drr(rows)
         self.assertEqual(len(summary), 16)
         self.assertTrue(all("center_mm_mean" in s and "axial_deg_mean" in s and "fail_rate" in s for s in summary))
+
+    def test_e17_ct_drr_paired_control(self):
+        t = np.linspace(0.0, 1.0, 101)
+        # Synthetic asymmetric C- and S-type curves mimicking clinical curves
+        d_c = np.sin(np.pi * t) + 0.1 * np.sin(2.0 * np.pi * t)
+        d_s = np.sin(2.0 * np.pi * t) * (1.0 + 0.4 * (t - 0.5))
+        c_curve = SpineCurve("syn_c", d_c, source_cobb=24.0).scaled_to_cobb(24.0)
+        s_curve = SpineCurve("syn_s", d_s, source_cobb=26.0).scaled_to_cobb(26.0)
+        pairs = select_paired_curves([c_curve, s_curve], target_cobbs=(25.0,))
+        self.assertEqual(len(pairs), 2)
+        for _, kind, target, c_real, c_sine in pairs:
+            self.assertAlmostEqual(c_real.cobb(), target, delta=0.25)
+            self.assertAlmostEqual(c_sine.cobb(), target, delta=0.25)
+            self.assertGreater(float(np.dot(c_real.d, c_sine.d)), 0.0)
+            ctrl = curve_to_ctrl(c_real)
+            self.assertEqual(ctrl.shape, (9, 6))
+            self.assertTrue(np.isfinite(ctrl).all())
+
+        rng = np.random.default_rng(17)
+        pts0 = rng.uniform(-0.035, 0.035, size=(17, 64, 3)).astype(np.float32)
+        mu0 = rng.uniform(0.8, 2.2, size=(17, 64)).astype(np.float32)
+        pts1 = pts0 * np.array([1.06, 0.95, 1.04], dtype=np.float32)
+        mu1 = np.clip(mu0 * 0.95 + 0.05, 0.5, 2.5).astype(np.float32)
+        rows = solve_e17_ct_drr([(pts0, mu0, 420.0), (pts1, mu1, 445.0)], pairs, device="cpu", quick=True)
+        # 2x2=4 template pairs x 2 curve pairs x 1 yaw x 2 families = 16 rows
+        self.assertEqual(len(rows), 16)
+        self.assertEqual({r["curve_family"] for r in rows}, {"real_aasce", "matched_sine"})
+        self.assertEqual({r["curve_kind"] for r in rows}, {"C", "S"})
+        self.assertEqual(sum(r["failed"] for r in rows), 0)
+        summary = summarize_e17_ct(rows)
+        self.assertEqual(len(summary), 12)
+        self.assertTrue(all("axial_deg_mean" in s and "rotation_deg_mean" in s for s in summary))
