@@ -9,7 +9,8 @@ import numpy as np
 from pipeline import paths
 from scripts.verify_real import LABELS, verify_predictions
 
-KEYS = ('E1','E2','E3','E9','E12','HYB02','E15')
+KEYS = ('E1','E2','E3','E9','E12','E14','E15','E18','E19','HYB02','HYB02_ZERO')
+PEER_KEYS = ('E1','E2','E3','E14','E15','E18','E19','HYB02')
 METRICS = ('accuracy','macro_precision','macro_recall','macro_f1',
            'recall_negative','recall_neutral','recall_positive','sensitivity','specificity')
 OUT = Path('output/v2/downstream')
@@ -74,13 +75,24 @@ def summarize(rows):
             record[metric] = np.mean(values)
             record[metric+'_sd'] = np.std(values,ddof=1) if len(group)>1 else ''
         summaries.append(record)
-        if key=='E12':
-            continue
-        for r in group:
-            other = results.get(('E12',r['seed']))
-            if other:
-                paired.append(dict(contrast='E12-'+key,seed=r['seed'],
-                                   **{k:100*(other[k]-r[k]) for k in METRICS}))
+        if key!='E12':
+            for r in group:
+                other = results.get(('E12',r['seed']))
+                if other:
+                    paired.append(dict(contrast='E12-'+key,seed=r['seed'],
+                                       **{k:100*(other[k]-r[k]) for k in METRICS}))
+        if key in ('E14','E15','E18','E19','HYB02','HYB02_ZERO'):
+            for r in group:
+                base = results.get(('E2',r['seed']))
+                if base:
+                    paired.append(dict(contrast=key+'-E2',seed=r['seed'],
+                                       **{k:100*(r[k]-base[k]) for k in METRICS}))
+        if key=='HYB02':
+            for r in group:
+                ctrl = results.get(('HYB02_ZERO',r['seed']))
+                if ctrl:
+                    paired.append(dict(contrast='HYB02-HYB02_ZERO',seed=r['seed'],
+                                       **{k:100*(r[k]-ctrl[k]) for k in METRICS}))
     return list(results.values()),summaries,paired
 
 
@@ -134,7 +146,7 @@ def main():
     data = list(local_rows())
     if args.peer:
         for r in json.loads(args.peer.read_text(encoding='utf8')):
-            if r['classes']!=LABELS or r['model'] not in ('E1','E2','E3','E15'):
+            if r['classes']!=LABELS or r['model'] not in PEER_KEYS:
                 raise ValueError('Check peer baseline and class order')
             data.append((r['model'],r['seed'],r['confusion_matrix'],'B'))
     rows,summary,paired = summarize(data)

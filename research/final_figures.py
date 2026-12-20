@@ -26,6 +26,7 @@ C_GOLD = "#e9c46a"
 C_SLATE = "#457b9d"
 C_GRAY = "#6c757d"
 C_RED = "#c1121f"
+C_PURPLE = "#6d597a"
 
 
 def _style():
@@ -401,7 +402,7 @@ def fig6_synthesis_tradeoff():
 
 
 def fig5_downstream_benchmark(runs_csv: Path | None = None, summary_csv: Path | None = None):
-    """Figure 5: Official 118 Downstream Benchmark (all completed seeds, mean ± SD, paired diffs)."""
+    """Figure 5: Official 118 Downstream Benchmark across all V1/V2/V2.3/V3 methods."""
     if runs_csv is None:
         runs_csv = Path("output/v2/downstream/runs.csv")
     if summary_csv is None:
@@ -421,42 +422,152 @@ def fig5_downstream_benchmark(runs_csv: Path | None = None, summary_csv: Path | 
             if r["experiment"] in ("E4", "E7_negative"):
                 v1_rows[r["experiment"]] = r
 
-    models = [r["model"] for r in summary]
-    all_models = list(models)
-    for k in ("E4", "E7_negative"):
-        if k in v1_rows and k not in all_models:
-            all_models.append(k)
+    models_present = {r["model"] for r in summary}
+    preferred_order = [
+        "E7_negative", "E4", "E1", "E9", "E12", "E14",
+        "E18", "E19", "E3", "E15", "E2", "HYB02_ZERO", "HYB02",
+    ]
+    all_models = [m for m in preferred_order if m in models_present or m in v1_rows]
+    for r in summary:
+        if r["model"] not in all_models:
+            all_models.append(r["model"])
 
-    fig, axes = plt.subplots(1, 2, figsize=(12.2, 4.6), layout="constrained")
+    def _color(m: str) -> str:
+        if m in ("E4", "E7_negative"):
+            return C_RED
+        if m in ("E1", "E2", "E3"):
+            return C_NAVY
+        if m in ("E9", "E12", "E14"):
+            return C_CORAL
+        if m in ("E15", "E18", "E19"):
+            return C_GOLD
+        if m == "HYB02_ZERO":
+            return C_PURPLE
+        if m == "HYB02":
+            return C_TEAL
+        return C_SLATE
+
+    short_name = {
+        "E7_negative": "E7_neg",
+        "HYB02_ZERO": "HYB02\nZERO",
+    }
+
+    e2_summary = next((r for r in summary if r["model"] == "E2"), None)
+
+    fig, axes = plt.subplots(1, 2, figsize=(14.2, 5.0), layout="constrained")
     for ax, metric, title in zip(axes, ["macro_f1", "recall_neutral"], ["Macro F1 (%)", "Neutral Class Recall (%)"]):
+        if e2_summary is not None:
+            e2_val = 100.0 * float(e2_summary[metric])
+            ax.axhline(e2_val, color=C_NAVY, linestyle="--", lw=1.1, alpha=0.55, zorder=1,
+                       label=f"E2 Real Repeat mean ({e2_val:.1f}%)")
         for i, m in enumerate(all_models):
-            if m in models:
+            if m in models_present:
                 pts = [100.0 * float(r[metric]) for r in runs if r["model"] == m]
-                col = C_TEAL if m in ("E12", "E14", "E15") else (C_NAVY if m in ("E1", "E2", "E3") else C_SLATE)
             else:
                 pts = [100.0 * float(v1_rows[m][metric])]
-                col = C_RED
-            ax.scatter([i] * len(pts), pts, color=col, s=42, zorder=4)
+            col = _color(m)
+            is_star = m == "HYB02"
+            ax.scatter(
+                [i] * len(pts), pts, color=col,
+                s=75 if is_star else 38, marker="*" if is_star else "o",
+                edgecolors="#111111" if is_star else "none", linewidths=0.7, zorder=4,
+            )
             mean_v = float(np.mean(pts))
-            ax.plot([i - 0.22, i + 0.22], [mean_v, mean_v], color="#111111", lw=2.2, zorder=5)
+            ax.plot([i - 0.24, i + 0.24], [mean_v, mean_v], color="#111111", lw=2.2, zorder=5)
+            top_v = max(pts)
             if len(pts) > 1:
                 sd_v = float(np.std(pts, ddof=1))
-                ax.errorbar(i, mean_v, yerr=sd_v, color=col, capsize=4, lw=1.6, zorder=3)
-            ax.text(i, mean_v + (4.0 if len(pts) == 1 else float(np.std(pts, ddof=1)) + 3.5),
-                    f"{mean_v:.1f}%", ha="center", va="bottom", fontsize=8.5, fontweight="bold")
+                ax.errorbar(i, mean_v, yerr=sd_v, color=col, capsize=3.5, lw=1.6, zorder=3)
+                top_v = max(top_v, mean_v + sd_v)
+            ax.text(
+                i, min(98.0, top_v + 2.8), f"{mean_v:.1f}",
+                ha="center", va="bottom", fontsize=7.8,
+                fontweight="bold" if is_star else "normal",
+                color=C_TEAL if is_star else "#111111",
+            )
         tick_labels = []
         for m in all_models:
-            n_s = sum(1 for r in runs if r["model"] == m) if m in models else 1
-            tick_labels.append(f"{m}\n(n={n_s})")
-        ax.set_xticks(range(len(all_models)), tick_labels)
-        ax.set_ylim(-2, 102)
+            n_s = sum(1 for r in runs if r["model"] == m) if m in models_present else 1
+            lbl = short_name.get(m, m)
+            tick_labels.append(f"{lbl}\n(n={n_s})")
+        ax.set_xticks(range(len(all_models)), tick_labels, fontsize=8.0)
+        ax.set_ylim(-3, 105)
         ax.set_title(title)
+        ax.legend(frameon=False, loc="lower right", fontsize=8.2)
 
+    # Category color legend above subplots
+    from matplotlib.lines import Line2D
+    handles = [
+        Line2D([0], [0], marker="o", color="w", markerfacecolor=C_RED, markersize=7, label="V1 Synthetic Collapse"),
+        Line2D([0], [0], marker="o", color="w", markerfacecolor=C_NAVY, markersize=7, label="Real Baselines (E1/E2/E3)"),
+        Line2D([0], [0], marker="o", color="w", markerfacecolor=C_CORAL, markersize=7, label="Pure SMPL-X (E9/E12)"),
+        Line2D([0], [0], marker="o", color="w", markerfacecolor=C_GOLD, markersize=7, label="Pretrain / Feature Mix (E15/E18/E19)"),
+        Line2D([0], [0], marker="*", color="w", markerfacecolor=C_TEAL, markeredgecolor="#111", markersize=10, label="HYB-02 (Real Gait + E13 3D Warp)"),
+    ]
+    if "HYB02_ZERO" in models_present:
+        handles.append(Line2D([0], [0], marker="o", color="w", markerfacecolor=C_PURPLE, markersize=7, label="HYB02_ZERO (Zero-Warp Control)"))
+    fig.legend(handles=handles, loc="outside lower center", ncol=3, frameon=False, fontsize=8.8)
     fig.suptitle("Official Scoliosis1K 118 Downstream Screening Performance (749 Test Sequences / Seed)", fontweight="bold")
     OUT.mkdir(parents=True, exist_ok=True)
     fig.savefig(OUT / "fig5_downstream_benchmark.png")
     plt.close(fig)
     print("Saved fig5_downstream_benchmark.png")
+
+
+def fig7_confusion_matrices(runs_csv: Path | None = None, summary_csv: Path | None = None):
+    """Figure 7: Row-Normalized Mean Confusion Matrices across key downstream models."""
+    if runs_csv is None:
+        runs_csv = Path("output/v2/downstream/runs.csv")
+    if summary_csv is None:
+        summary_csv = Path("output/v2/downstream/summary.csv")
+    if not runs_csv.exists() or not summary_csv.exists():
+        print("Skipping Fig 7 (missing downstream CSVs)")
+        return
+
+    runs = _read_csv(runs_csv)
+    summary = {r["model"]: r for r in _read_csv(summary_csv)}
+    order = [m for m in ("E1", "E2", "E3", "E9", "E12", "E15", "E19", "HYB02", "HYB02_ZERO", "E14") if m in summary]
+    if not order:
+        return
+
+    ncols = 4 if len(order) <= 8 else 5
+    nrows = int(np.ceil(len(order) / ncols))
+    fig, axes = plt.subplots(nrows, ncols, figsize=(3.1 * ncols, 3.0 * nrows), layout="constrained")
+    axes_flat = np.atleast_1d(axes).ravel()
+
+    for ax, m in zip(axes_flat, order):
+        group = [r for r in runs if r["model"] == m]
+        mats = [
+            np.array([[float(r[f"cm{i}{j}"]) for j in range(3)] for i in range(3)])
+            for r in group
+        ]
+        cm = np.mean(mats, axis=0)
+        pct = 100.0 * cm / cm.sum(axis=1, keepdims=True)
+        cmap = "Greens" if m == "HYB02" else "Blues"
+        ax.imshow(pct, vmin=0, vmax=100, cmap=cmap)
+        for i in range(3):
+            for j in range(3):
+                ax.text(
+                    j, i, f"{pct[i, j]:.1f}%",
+                    ha="center", va="center", fontsize=8.5,
+                    fontweight="bold" if i == j else "normal",
+                    color="white" if pct[i, j] > 55 else "#112033",
+                )
+        ax.set_xticks(range(3), ["Neg", "Neu", "Pos"], fontsize=8.5)
+        ax.set_yticks(range(3), ["Neg", "Neu", "Pos"], fontsize=8.5)
+        f1 = 100.0 * float(summary[m]["macro_f1"])
+        ax.set_title(f"{m} (n={len(group)}) | F1 {f1:.1f}%", fontsize=9.5,
+                     color=C_TEAL if m == "HYB02" else "#111111")
+        ax.grid(False)
+
+    for ax in axes_flat[len(order):]:
+        ax.axis("off")
+
+    fig.suptitle("Row-Normalized Mean Confusion Matrices (%) on Official 118 Test Set (Rows=True, Cols=Pred)", fontweight="bold")
+    OUT.mkdir(parents=True, exist_ok=True)
+    fig.savefig(OUT / "fig7_confusion_matrices.png")
+    plt.close(fig)
+    print("Saved fig7_confusion_matrices.png")
 
 
 def main():
@@ -467,6 +578,7 @@ def main():
     fig4_source_gap_waterfall()
     fig5_downstream_benchmark()
     fig6_synthesis_tradeoff()
+    fig7_confusion_matrices()
 
 
 if __name__ == "__main__":

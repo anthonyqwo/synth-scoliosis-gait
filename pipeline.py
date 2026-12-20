@@ -25,7 +25,7 @@ def select(plan, names):
             result.extend(k for k in keys if not k.startswith('VAL') and k not in ('FT', 'E9', 'E18', 'E19'))
         elif name == 'VAL':
             result.extend(k for k in keys if k.startswith('VAL'))
-        elif name in ('E12', 'HYB02'):
+        elif name in ('E12', 'E14', 'HYB02', 'HYB02_ZERO'):
             result.append(name)
         elif name in keys:
             result.append(name)
