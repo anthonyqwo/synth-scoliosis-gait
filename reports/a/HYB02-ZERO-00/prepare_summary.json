@@ -1,0 +1,15 @@
+{
+  "n": 537,
+  "unique_real_sources": 486,
+  "class_counts": {
+    "negative": 89,
+    "neutral": 224,
+    "positive": 224
+  },
+  "mean_max_shift_px": {
+    "negative": 0.0,
+    "neutral": 0.0,
+    "positive": 0.0
+  },
+  "test_leaks": 0
+}
