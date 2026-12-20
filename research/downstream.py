@@ -9,8 +9,8 @@ import numpy as np
 from pipeline import paths
 from scripts.verify_real import LABELS, verify_predictions
 
-KEYS = ('E1','E2','E3','E9','E12','E14','E15','E18','E19','HYB02','HYB02_ZERO')
-PEER_KEYS = ('E1','E2','E3','E14','E15','E18','E19','HYB02','HYB02_ZERO')
+KEYS = ('E1','E2','E3','E9','E12','E14','E15','E18','E19','HYB02','HYB02_ZERO','HYB02_SINE')
+PEER_KEYS = ('E1','E2','E3','E14','E15','E18','E19','HYB02','HYB02_ZERO','HYB02_SINE')
 METRICS = ('accuracy','macro_precision','macro_recall','macro_f1',
            'recall_negative','recall_neutral','recall_positive','sensitivity','specificity')
 OUT = Path('output/v2/downstream')
@@ -81,7 +81,7 @@ def summarize(rows):
                 if other:
                     paired.append(dict(contrast='E12-'+key,seed=r['seed'],
                                        **{k:100*(other[k]-r[k]) for k in METRICS}))
-        if key in ('E14','E15','E18','E19','HYB02','HYB02_ZERO'):
+        if key in ('E14','E15','E18','E19','HYB02','HYB02_ZERO','HYB02_SINE'):
             for r in group:
                 base = results.get(('E2',r['seed']))
                 if base:
@@ -89,10 +89,11 @@ def summarize(rows):
                                        **{k:100*(r[k]-base[k]) for k in METRICS}))
         if key=='HYB02':
             for r in group:
-                ctrl = results.get(('HYB02_ZERO',r['seed']))
-                if ctrl:
-                    paired.append(dict(contrast='HYB02-HYB02_ZERO',seed=r['seed'],
-                                       **{k:100*(r[k]-ctrl[k]) for k in METRICS}))
+                for ctrl_name in ('HYB02_ZERO','HYB02_SINE'):
+                    ctrl = results.get((ctrl_name,r['seed']))
+                    if ctrl:
+                        paired.append(dict(contrast='HYB02-'+ctrl_name,seed=r['seed'],
+                                           **{k:100*(r[k]-ctrl[k]) for k in METRICS}))
     return list(results.values()),summaries,paired
 
 

@@ -425,7 +425,7 @@ def fig5_downstream_benchmark(runs_csv: Path | None = None, summary_csv: Path | 
     models_present = {r["model"] for r in summary}
     preferred_order = [
         "E7_negative", "E4", "E1", "E9", "E12", "E14",
-        "E18", "E19", "E3", "E15", "E2", "HYB02_ZERO", "HYB02",
+        "E18", "E19", "E3", "E15", "E2", "HYB02_ZERO", "HYB02_SINE", "HYB02",
     ]
     all_models = [m for m in preferred_order if m in models_present or m in v1_rows]
     for r in summary:
@@ -441,8 +441,8 @@ def fig5_downstream_benchmark(runs_csv: Path | None = None, summary_csv: Path | 
             return C_CORAL
         if m in ("E15", "E18", "E19"):
             return C_GOLD
-        if m == "HYB02_ZERO":
-            return C_PURPLE
+        if m in ("HYB02_ZERO", "HYB02_SINE"):
+            return C_PURPLE if m == "HYB02_ZERO" else C_SLATE
         if m == "HYB02":
             return C_TEAL
         return C_SLATE
@@ -450,6 +450,7 @@ def fig5_downstream_benchmark(runs_csv: Path | None = None, summary_csv: Path | 
     short_name = {
         "E7_negative": "E7_neg",
         "HYB02_ZERO": "HYB02\nZERO",
+        "HYB02_SINE": "HYB02\nSINE",
     }
 
     e2_summary = next((r for r in summary if r["model"] == "E2"), None)
@@ -506,6 +507,8 @@ def fig5_downstream_benchmark(runs_csv: Path | None = None, summary_csv: Path | 
     ]
     if "HYB02_ZERO" in models_present:
         handles.append(Line2D([0], [0], marker="o", color="w", markerfacecolor=C_PURPLE, markersize=7, label="HYB02_ZERO (Zero-Warp Control)"))
+    if "HYB02_SINE" in models_present:
+        handles.append(Line2D([0], [0], marker="o", color="w", markerfacecolor=C_SLATE, markersize=7, label="HYB02_SINE (E17 Sine-Curve Control)"))
     fig.legend(handles=handles, loc="outside lower center", ncol=3, frameon=False, fontsize=8.8)
     fig.suptitle("Official Scoliosis1K 118 Downstream Screening Performance (749 Test Sequences / Seed)", fontweight="bold")
     OUT.mkdir(parents=True, exist_ok=True)
