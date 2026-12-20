@@ -1,0 +1,10 @@
+{
+  "n": 537,
+  "unique_real_sources": 486,
+  "mean_max_shift_px": {
+    "negative": 0.24222192281763003,
+    "neutral": 1.0070094766968283,
+    "positive": 2.9143079939986647
+  },
+  "test_leaks": 0
+}
