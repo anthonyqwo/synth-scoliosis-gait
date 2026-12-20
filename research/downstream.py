@@ -10,7 +10,7 @@ from pipeline import paths
 from scripts.verify_real import LABELS, verify_predictions
 
 KEYS = ('E1','E2','E3','E9','E12','E14','E15','E18','E19','HYB02','HYB02_ZERO')
-PEER_KEYS = ('E1','E2','E3','E14','E15','E18','E19','HYB02')
+PEER_KEYS = ('E1','E2','E3','E14','E15','E18','E19','HYB02','HYB02_ZERO')
 METRICS = ('accuracy','macro_precision','macro_recall','macro_f1',
            'recall_negative','recall_neutral','recall_positive','sensitivity','specificity')
 OUT = Path('output/v2/downstream')
