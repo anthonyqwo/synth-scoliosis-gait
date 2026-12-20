@@ -76,5 +76,11 @@
     "seed": 2,
     "classes": ["negative", "neutral", "positive"],
     "confusion_matrix": [[201, 3, 0], [56, 69, 1], [62, 4, 353]]
+  },
+  {
+    "model": "HYB02",
+    "seed": 1,
+    "classes": ["negative", "neutral", "positive"],
+    "confusion_matrix": [[196, 7, 1], [24, 101, 1], [20, 7, 392]]
   }
 ]
