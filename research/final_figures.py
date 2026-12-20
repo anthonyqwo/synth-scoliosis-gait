@@ -573,6 +573,93 @@ def fig7_confusion_matrices(runs_csv: Path | None = None, summary_csv: Path | No
     print("Saved fig7_confusion_matrices.png")
 
 
+def fig8_causal_decomposition(runs_csv: Path | None = None):
+    """Figure 8: Causal Decomposition Waterfall (seed 0) & Cross-Machine Seed Consistency."""
+    if runs_csv is None:
+        runs_csv = Path("output/v2/downstream/runs.csv")
+    if not runs_csv.exists():
+        print("Skipping Fig 8 (missing runs.csv)")
+        return
+
+    runs = _read_csv(runs_csv)
+    by_ms = {(r["model"], int(r["seed"])): r for r in runs}
+    req0 = ("E2", "HYB02_ZERO", "HYB02_SINE", "HYB02")
+    if not all((m, 0) in by_ms for m in req0):
+        print("Skipping Fig 8 (missing seed 0 causal chain)")
+        return
+
+    fig, axes = plt.subplots(1, 2, figsize=(13.2, 4.6), layout="constrained")
+
+    # Panel A: 4-step causal decomposition waterfall on seed 0 (Macro F1)
+    ax = axes[0]
+    vals = [100.0 * float(by_ms[(m, 0)]["macro_f1"]) for m in req0]
+    deltas = [0.0] + [vals[i] - vals[i - 1] for i in range(1, len(vals))]
+    labels = [
+        "E2\nReal Repeat\n(Baseline)",
+        "HYB02_ZERO\n0.00 px Warp\n(Appearance Reg.)",
+        "HYB02_SINE\nIdeal Sine + E13\n(Biomech. Warp)",
+        "HYB-02\nReal AASCE + E13\n(Full Method)",
+    ]
+    cols = [C_NAVY, C_PURPLE, C_SLATE, C_TEAL]
+    x = np.arange(len(vals))
+    bars = ax.bar(x, vals, width=0.54, color=cols, alpha=0.92, zorder=3)
+    for i, (b, v, d) in enumerate(zip(bars, vals, deltas)):
+        txt = f"{v:.2f}%" if i == 0 else f"{v:.2f}%\n(+{d:.2f} pp)"
+        ax.text(
+            b.get_x() + b.get_width() / 2.0, v + 0.35, txt,
+            ha="center", va="bottom", fontsize=8.8,
+            fontweight="bold" if i == 3 else "normal",
+            color=C_TEAL if i == 3 else "#111111",
+        )
+        if i > 0:
+            ax.annotate(
+                "", xy=(i - 0.28, v), xytext=(i - 0.72, vals[i - 1]),
+                arrowprops=dict(arrowstyle="->", color="#444444", lw=1.2, ls="--"),
+                zorder=4,
+            )
+    ax.set_xticks(x, labels, fontsize=8.5)
+    ax.set_ylim(75, 92.5)
+    ax.set_ylabel("Official 118 Macro F1 (%)")
+    ax.set_title("A. Seed-0 Causal Staircase (+5.63 pp Total Decomposition)")
+
+    # Panel B: Cross-Machine Per-Seed Paired Comparison (E2 vs HYB02_ZERO vs HYB-02)
+    ax2 = axes[1]
+    seeds = [0, 1, 2]
+    seed_labels = ["Seed 0\n(RTX 4060 Ti)", "Seed 1\n(RTX 3090)", "Seed 2\n(Tesla T4)"]
+    xs = np.arange(len(seeds))
+    w = 0.25
+    series = [
+        ("E2", "E2 (Real Repeat)", C_NAVY, -w),
+        ("HYB02_ZERO", "HYB02_ZERO (0 px Control)", C_PURPLE, 0.0),
+        ("HYB02", "HYB-02 (Real AASCE + E13)", C_TEAL, +w),
+    ]
+    for m, lbl, col, off in series:
+        present_x, present_v = [], []
+        for s in seeds:
+            if (m, s) in by_ms:
+                present_x.append(s + off)
+                present_v.append(100.0 * float(by_ms[(m, s)]["macro_f1"]))
+        if present_x:
+            bs = ax2.bar(present_x, present_v, width=w, color=col, label=lbl, alpha=0.92, zorder=3)
+            for bx, bv in zip(bs, present_v):
+                ax2.text(
+                    bx.get_x() + bx.get_width() / 2.0, bv + 0.3, f"{bv:.1f}",
+                    ha="center", va="bottom", fontsize=8.0,
+                    fontweight="bold" if m == "HYB02" else "normal",
+                )
+    ax2.set_xticks(xs, seed_labels, fontsize=9)
+    ax2.set_ylim(75, 93.5)
+    ax2.set_ylabel("Official 118 Macro F1 (%)")
+    ax2.set_title("B. Cross-Machine Reproducibility Across 3 GPUs & Seeds")
+    ax2.legend(frameon=False, loc="upper left", fontsize=8.4)
+
+    fig.suptitle("Causal Mechanism Decomposition & Cross-Machine Verification of HYB-02", fontweight="bold")
+    OUT.mkdir(parents=True, exist_ok=True)
+    fig.savefig(OUT / "fig8_causal_decomposition.png")
+    plt.close(fig)
+    print("Saved fig8_causal_decomposition.png")
+
+
 def main():
     _style()
     fig1_ct_drr_recovery()
@@ -582,6 +669,7 @@ def main():
     fig5_downstream_benchmark()
     fig6_synthesis_tradeoff()
     fig7_confusion_matrices()
+    fig8_causal_decomposition()
 
 
 if __name__ == "__main__":
