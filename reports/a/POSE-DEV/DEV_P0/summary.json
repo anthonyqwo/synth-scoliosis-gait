@@ -1,0 +1,56 @@
+{
+  "exp": "DEV_P0",
+  "mode": "dev_internal_val",
+  "model": "DRF",
+  "sampler": "TripletSampler",
+  "seed": 0,
+  "total_iter": 12000,
+  "n_train": 595,
+  "n_syn": 0,
+  "n_eval": 149,
+  "row_sums": [
+    119,
+    15,
+    15
+  ],
+  "metrics": {
+    "accuracy": 0.8120805369127517,
+    "macro_precision": 0.6050228310502282,
+    "macro_recall": 0.37777777777777777,
+    "macro_f1": 0.3778024417314096,
+    "sensitivity": 0.13333333333333333,
+    "specificity": 1.0,
+    "recall_negative": 1.0,
+    "recall_neutral": 0.0,
+    "recall_positive": 0.13333333333333333
+  },
+  "confusion_matrix": [
+    [
+      119,
+      0,
+      0
+    ],
+    [
+      15,
+      0,
+      0
+    ],
+    [
+      12,
+      1,
+      2
+    ]
+  ],
+  "classes": [
+    "negative",
+    "neutral",
+    "positive"
+  ],
+  "train_sec": 7630.2,
+  "eval_sec": 24.9,
+  "gpu": "NVIDIA GeForce RTX 4060 Ti",
+  "git_commit": "8ac85aa",
+  "dirty": true,
+  "recompute": true,
+  "leak_check_passed": true
+}
