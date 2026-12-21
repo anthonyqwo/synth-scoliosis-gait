@@ -94,5 +94,11 @@
     "seed": 1,
     "classes": ["negative", "neutral", "positive"],
     "confusion_matrix": [[201, 3, 0], [44, 82, 0], [29, 4, 386]]
+  },
+  {
+    "model": "HYB02_ZERO",
+    "seed": 2,
+    "classes": ["negative", "neutral", "positive"],
+    "confusion_matrix": [[201, 2, 1], [44, 81, 1], [28, 2, 389]]
   }
 ]
