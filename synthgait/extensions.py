@@ -8,6 +8,7 @@ from modeling import losses, models
 from einops import rearrange
 
 from .mixing import mix, partners
+from .drf import DRF, ScoNetDRFFusion
 
 
 class RepeatSampler(sampler.TripletSampler):
@@ -140,3 +141,5 @@ def install():
     losses.WeightedCE = WeightedCE
     models.ScoNetBAM = ScoNetBAM
     models.ScoNetMix = ScoNetMix
+    models.DRF = DRF
+    models.ScoNetDRFFusion = ScoNetDRFFusion
