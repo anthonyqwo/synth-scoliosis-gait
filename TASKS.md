@@ -80,7 +80,7 @@
 | P4-01 | Phase 4 Stage C 官方 118（744/749，20,000 步）：`P4` Pose HYB-AASCE seed 1 | B GPU | shiangyuhou | CLAIMED | 2026-12-23 06:00 | 2026-12-24 12:00 | A | 2026-12-22 23:41 | 已掛佇列：nycugpu GPU 1，接 P6-02 之後（`queue_night_gpu1.sh`）。執行 `python -m research.drf_runner --exp P4 --seed 1`。 |
 | P4-02 | Phase 4 Stage C 官方 118（744/749，20,000 步）：`P4` Pose HYB-AASCE seed 2 | B GPU | shiangyuhou | CLAIMED | 2026-12-23 06:00 | 2026-12-24 12:00 | A | 2026-12-22 23:41 | 已掛佇列：nycugpu GPU 1，接 P4-01 之後（`queue_night_gpu1.sh`）。執行 `python -m research.drf_runner --exp P4 --seed 2`。 |
 | P0-01 | Phase 4 Stage C 官方 118（744/749，20,000 步）：`P0` Real Pose DRF Baseline seed 1 | B GPU | shiangyuhou | CLAIMED | 2026-12-23 12:00 | 2026-12-24 18:00 | A | 2026-12-22 23:41 | 已掛佇列：Lab RTX 3090，接 P1-02 之後（`queue_night_lab.sh`）。執行 `python -m research.drf_runner --exp P0 --seed 1`。 |
-| P0-02 | Phase 4 Stage C 官方 118（744/749，20,000 步）：`P0` Real Pose DRF Baseline seed 2 | B GPU | shiangyuhou | CLAIMED | 2026-12-23 12:00 | 2026-12-24 18:00 | A | 2026-12-22 23:41 | 部署中：Colab T4（session `synth-p0-02`，L4 配不到）。執行 `python -m research.drf_runner --exp P0 --seed 2`。 |
+| P0-02 | Phase 4 Stage C 官方 118（744/749，20,000 步）：`P0` Real Pose DRF Baseline seed 2 | B GPU | shiangyuhou | RUNNING | 2026-12-23 12:00 | 2026-12-24 18:00 | A | 2026-12-22 23:57 | Colab T4（L4 配不到）執行中；程式 commit ddaeca7（TASKS.md 之外與打包版本相同），2026-12-22 23:51 開始，預計 12-23 約 07:00 完成。 |
 
 ## 認領與交接
 
