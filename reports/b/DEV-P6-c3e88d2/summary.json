@@ -1,0 +1,56 @@
+{
+  "exp": "DEV_P6",
+  "mode": "dev_internal_val",
+  "model": "ScoNetDRFFusion",
+  "sampler": "SourceBalancedSampler",
+  "seed": 0,
+  "total_iter": 12000,
+  "n_train": 1013,
+  "n_syn": 418,
+  "n_eval": 149,
+  "row_sums": [
+    119,
+    15,
+    15
+  ],
+  "metrics": {
+    "accuracy": 0.9060402684563759,
+    "macro_precision": 0.9391433418150975,
+    "macro_recall": 0.7083099906629319,
+    "macro_f1": 0.776747795414462,
+    "sensitivity": 0.7333333333333333,
+    "specificity": 0.9925373134328358,
+    "recall_negative": 0.9915966386554622,
+    "recall_neutral": 0.4,
+    "recall_positive": 0.7333333333333333
+  },
+  "confusion_matrix": [
+    [
+      118,
+      0,
+      1
+    ],
+    [
+      9,
+      6,
+      0
+    ],
+    [
+      4,
+      0,
+      11
+    ]
+  ],
+  "classes": [
+    "negative",
+    "neutral",
+    "positive"
+  ],
+  "train_sec": 18069.9,
+  "eval_sec": 26.0,
+  "gpu": "Tesla T4",
+  "git_commit": "c3e88d2",
+  "dirty": false,
+  "recompute": true,
+  "leak_check_passed": true
+}
