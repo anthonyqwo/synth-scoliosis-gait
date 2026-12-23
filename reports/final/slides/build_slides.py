@@ -504,10 +504,10 @@ set_runs(s1.shapes[2], ['AIMI Final Project', 'National Yang Ming Chiao Tung Uni
 s2 = old[1]
 OUTLINE = {
     'Introduction': (['Research question', 'Why rare classes matter'], 'Slide 3'),
-    'Method': (['Two ways to synthesize gait', 'Original plan and changes', 'Checking the geometry'], 'Slides 4–6'),
-    'Experiments': (['Setting and controls', 'What failed', 'HYB-02 on two tests'], 'Slides 7–12'),
-    'Conclusion': (['What we can and cannot claim'], 'Slide 13'),
-    'Discussion': (['Which test to trust?', 'Limits and next steps'], 'Slides 14–15'),
+    'Method': (['Two ways to synthesize gait', 'How HYB-02 warps', 'Plan and changes', 'Checking the geometry'], 'Slides 4–7'),
+    'Experiments': (['Setting and controls', 'What failed', 'HYB-02 on two tests'], 'Slides 8–13'),
+    'Conclusion': (['What we can and cannot claim'], 'Slide 14'),
+    'Discussion': (['Which test to trust?', 'Limits and next steps'], 'Slides 15–16'),
 }
 for sh in s2.shapes:
     if sh.name == 'Outline label paper':
@@ -579,6 +579,48 @@ small(sl, 11.15, 4.95, 1.4, 'HYB-02', sz=1500, bold=True, color=RED)
 points(sl, 5.87, [('Same amount', '537 sequences: 89 negative, 224 neutral, 224 positive. B warps training-set negatives only.')], sz=1700)
 footnote(sl, 'Curve, spine and silhouettes are illustrative, not data. The real curves come from the AASCE X-ray set.')
 
+# --- HYB-02 step by step (research/hyb02_prepare.py, project_e13_gait in research/e14_hybrid_v2.py)
+sl = new(TITLE_ONLY, 'Method', 'How HYB-02 Warps a Real Silhouette')
+for sx, t in [(0.92, '1. Take a real negative clip'), (3.72, '2. Set the target angle'), (6.52, '3. Shift each height'), (9.32, '4. Label by the angle')]:
+    small(sl, sx, 1.98, 2.75, t, sz=1500, bold=True, color='000000')
+walker(sl, 1.95, 2.42, 1.5, 0.0, 'DCE6F2', BLUE)
+line(sl, 2.85, 3.15, 3.5, 3.15)
+spine(sl, 4.6, 2.5, 1.35, 0.2, vertebrae=True)
+line(sl, 5.6, 3.15, 6.25, 3.15)
+walker(sl, 7.5, 2.42, 1.5, 0.0, 'F2F2F2', 'A6A6A6')
+for k in range(7):                                     # one arrow per height, as long as the (illustrative) shift
+    tt = (k + 0.5) / 7
+    off = bend(tt, 0.05) * 1.5 * 3.2
+    yy = 2.42 + (.16 + .40 * tt) * 1.5
+    if abs(off) > 0.05:
+        line(sl, 7.5, yy, 7.5 + off, yy, color=RED, w=15875)
+line(sl, 8.4, 3.15, 9.05, 3.15)
+walker(sl, 9.75, 2.42, 1.5, 0.0, 'FFFFFF', LIGHT, dash=True)
+walker(sl, 9.75, 2.42, 1.5, 0.05, 'DCE6F2', BLUE)
+for k, (a, b) in enumerate([('0–5°', 'negative'), ('8–12°', 'neutral'), ('15–45°', 'positive')]):
+    small(sl, 10.5, 2.62 + k * 0.36, 0.85, a, sz=1500, color='000000')
+    small(sl, 11.35, 2.62 + k * 0.36, 1.1, b, sz=1500, bold=True, color='000000')
+WS = EXTRA['warp_max_shift_px']
+small(sl, 0.92, 4.12, 5.3, 'Largest shift per clip (64 × 64 px image)', sz=1500, align='ctr', bold=True, color='000000')
+Yw = axis(sl, 1.6, 4.35, 4.6, 1.5, 0, 6, 2, ' px')
+for i, lab in enumerate(['negative', 'neutral', 'positive']):
+    cx = 1.6 + 4.6 * (i + 0.5) / 3
+    for dx, m, c in [(-0.27, 'HYB02', DARK), (0.27, 'HYB02_SINE', LIGHT)]:
+        a, e = WS[m][lab]['mean'], WS[m][lab]['sd']
+        box(sl, cx + dx - 0.2, Yw(a), 0.4, Yw(0) - Yw(a), [], fill=c, line=c, shape='rect')
+        errbar(sl, cx + dx, Yw(max(a - e, 0)), Yw(a + e))
+        small(sl, cx + dx - 0.4, Yw(a + e) - 0.26, 0.8, f'{a:.1f}', sz=1300, align='ctr', bold=True, color='000000')
+    small(sl, cx - 0.75, 5.9, 1.5, lab, sz=1300, align='ctr', bold=True, color='000000')
+box(sl, 1.75, 4.62, 0.16, 0.16, [], fill=DARK, line=DARK, shape='rect')
+small(sl, 1.98, 4.58, 1.2, 'HYB-02', sz=1300)
+box(sl, 2.95, 4.62, 0.16, 0.16, [], fill=LIGHT, line=LIGHT, shape='rect')
+small(sl, 3.18, 4.58, 1.2, 'sine warp', sz=1300)
+for k, (h_, t) in enumerate([('Moves', 'trunk, shoulders and rib outline'), ('Stays', 'legs, top of the head, walking rhythm'),
+                             ('Zero warp', 'same clip, same new label, **0 px** shift'),
+                             ('Size', 'only a few pixels, although enlarged 1.65 times')]):
+    label(sl, 6.75, 4.3 + k * 0.42, 5.7, h_, t, sz=1700)
+footnote(sl, 'Drawings are illustrative, not to scale. Bars: mean over clips, whiskers: SD (n = 89 negative, 224 neutral, 224 positive).')
+
 # --- plan against what was done (sources: the November proposal, RESEARCH_PLAN_3D.md, RESEARCH_PLAN_V3.md)
 sl = new(TITLE_ONLY, 'Method', 'What We Planned and What We Changed')
 table(sl, 0.92, 2.0, [1.75, 3.05, 3.4, 3.3],
@@ -590,7 +632,7 @@ table(sl, 0.92, 2.0, [1.75, 3.05, 3.4, 3.3],
        ['Test set', 'look once, at the end', 'scores seen several times', 'all results are **exploratory**'],
        ['Not finished', 'class ratios, stronger baseline', 'prepared, but no results', 'effect on rarer classes **unknown**']],
       sz=1500, rowh=0.5, left=(0, 1, 2, 3))
-textbox(sl, 0.92, 5.8, 11.5, 0.4, ['Original goal: synthetic bodies should beat repeated real data. **They did not** (slide 9).'], sz=1900, font='Times New Roman', inset=False)
+textbox(sl, 0.92, 5.8, 11.5, 0.4, ['Original goal: synthetic bodies should beat repeated real data. **They did not** (slide 10).'], sz=1900, font='Times New Roman', inset=False)
 footnote(sl, 'Original plan: our course proposal, November 2026. Synthetic-only training was used only as pretraining (E15, appendix).')
 
 # --- 5 : geometry
