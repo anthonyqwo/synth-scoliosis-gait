@@ -1,0 +1,60 @@
+{
+  "task_id": "EVAL-05",
+  "commit": "fb3a0508d1e16cc306523f20c2da9ba3dcecdabf",
+  "dirty": false,
+  "split": "official_118",
+  "eval_n": 749,
+  "row_sums": [
+    204,
+    126,
+    419
+  ],
+  "clip_frames": 30,
+  "weights_iter": 20000,
+  "retrained": false,
+  "failed": 0,
+  "original_evals_unchanged": true,
+  "analysis": "exploratory",
+  "weights_from": {
+    "HYB02-11": "reports/b/HYB02-11-e63c72b",
+    "HYB02-12": "reports/b/HYB02-12-faaf046",
+    "HYB02-ZERO-01": "reports/b/HYB02-ZERO-01-6c81e8b",
+    "HYB02-ZERO-02": "reports/b/HYB02-ZERO-02-245c226"
+  },
+  "hosts": [
+    {
+      "host": "lab",
+      "tasks": [
+        "HYB02-11",
+        "HYB02-ZERO-01"
+      ],
+      "device": "cuda",
+      "gpu": "NVIDIA GeForce RTX 3090",
+      "os": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+      "python": "3.13.5",
+      "torch": "2.16.0+cu132",
+      "cuda": "13.2",
+      "numpy": "2.5.5",
+      "kornia": "0.9.2",
+      "einops": "0.8.2",
+      "pyyaml": "6.0.5"
+    },
+    {
+      "host": "nycugpu",
+      "tasks": [
+        "HYB02-12",
+        "HYB02-ZERO-02"
+      ],
+      "device": "cuda",
+      "gpu": "Tesla T4",
+      "os": "Linux-6.8.0-136-generic-x86_64-with-glibc2.35",
+      "python": "3.10.12",
+      "torch": "2.5.1+cu121",
+      "cuda": "12.1",
+      "numpy": "2.2.6",
+      "kornia": "0.8.2",
+      "einops": "0.8.2",
+      "pyyaml": "6.0.4"
+    }
+  ]
+}
