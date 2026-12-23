@@ -89,6 +89,8 @@ def main():
     parser.add_argument("--train-diagnostic", choices=["full", "sample30"],
                         help="Evaluate training IDs only, saving outside official results")
     parser.add_argument("--init-weights")
+    parser.add_argument("--clip-frames", type=int, default=0,
+                        help="Test only: average logits over clips of about N frames, saved as eval_<iter>_clip<N>")
     args, passthrough = parser.parse_known_args()
 
     cfg_path = Path(args.cfgs)
@@ -147,6 +149,12 @@ def main():
     from synthgait.metrics import install_evaluator
     from synthgait.extensions import install
     install()
+    if args.clip_frames:
+        if args.features or args.train_diagnostic or "--phase" not in passthrough or passthrough[passthrough.index("--phase")+1] != "test":
+            parser.error("--clip-frames requires --phase test without --features or --train-diagnostic")
+        from modeling import models
+        from synthgait.clips import install as average_clips
+        average_clips(getattr(models, cfg["model_cfg"]["model"]), args.clip_frames)
     if os.environ.get('GAIT_RECOMPUTE') == '1' and 'train' in passthrough:
         if cfg['model_cfg']['backbone_cfg']['type'] != 'ResNet9':
             raise ValueError('GAIT_RECOMPUTE only supports ResNet9')
@@ -162,7 +170,8 @@ def main():
     elif args.train_diagnostic:
         install_evaluator(folder / f"train_diagnostic_{args.train_diagnostic}_{args.iter or ev['restore_hint']:05d}")
     else:
-        install_evaluator(folder / f"eval_{args.iter or ev['restore_hint']:05d}")
+        suffix = f"_clip{args.clip_frames}" if args.clip_frames else ""
+        install_evaluator(folder / f"eval_{args.iter or ev['restore_hint']:05d}{suffix}")
 
     main_py = OPENGAIT / "opengait" / "main.py"
     sys.argv = [str(main_py), "--cfgs", str(resolved), *passthrough]
