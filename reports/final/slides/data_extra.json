@@ -1,0 +1,137 @@
+{
+ "note": "Anonymous aggregates copied from local training outputs; rows = true class, columns = predicted class.",
+ "E4_seed0_test": {
+  "n": 749,
+  "classes": [
+   "negative",
+   "neutral",
+   "positive"
+  ],
+  "confusion_matrix": [
+   [
+    204,
+    0,
+    0
+   ],
+   [
+    126,
+    0,
+    0
+   ],
+   [
+    418,
+    0,
+    1
+   ]
+  ],
+  "macro_f1": 0.14444444444444443,
+  "accuracy": 0.27369826435246997
+ },
+ "E7_negative_seed0_test": {
+  "n": 749,
+  "classes": [
+   "negative",
+   "neutral",
+   "positive"
+  ],
+  "confusion_matrix": [
+   [
+    204,
+    0,
+    0
+   ],
+   [
+    126,
+    0,
+    0
+   ],
+   [
+    408,
+    0,
+    11
+   ]
+  ],
+  "macro_f1": 0.1614279366019849,
+  "accuracy": 0.2870493991989319
+ },
+ "DEV_E2_seed0_all": {
+  "n": 149,
+  "classes": [
+   "negative",
+   "neutral",
+   "positive"
+  ],
+  "confusion_matrix": [
+   [
+    116,
+    1,
+    2
+   ],
+   [
+    11,
+    4,
+    0
+   ],
+   [
+    1,
+    0,
+    14
+   ]
+  ],
+  "macro_f1": 0.7474990205041139,
+  "accuracy": 0.8993288590604027
+ },
+ "DEV_E2_seed0_clip30": {
+  "n": 149,
+  "classes": [
+   "negative",
+   "neutral",
+   "positive"
+  ],
+  "confusion_matrix": [
+   [
+    117,
+    2,
+    0
+   ],
+   [
+    10,
+    5,
+    0
+   ],
+   [
+    1,
+    0,
+    14
+   ]
+  ],
+  "macro_f1": 0.7891437056591322,
+  "accuracy": 0.912751677852349
+ },
+ "E4_seed0_train": {
+  "n": 1192,
+  "classes": [
+   "negative",
+   "neutral",
+   "positive"
+  ],
+  "confusion_matrix": [
+   [
+    596,
+    0,
+    0
+   ],
+   [
+    74,
+    133,
+    91
+   ],
+   [
+    74,
+    14,
+    210
+   ]
+  ],
+  "note": "744 real sequences were all predicted negative; 448 synthetic ones all neutral or positive (RESEARCH_PLAN_3D.md)"
+ }
+}
