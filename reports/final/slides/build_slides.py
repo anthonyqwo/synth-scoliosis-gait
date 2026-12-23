@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Build ScoliosisGait_slides.pptx (AIMI final project).
 
-Usage:  python build_slides.py
+Usage:  python build_slides.py      (needs python-pptx; run make_spoken.py first if the script changed)
 Style (masters, layouts, cover, outline boxes, drawing helpers) comes from the shared base deck.
 Every chart is drawn as PowerPoint shapes from the result files in reports/ and data_extra.json.
 Speaker notes are taken from ScoliosisGait_script_EN_spoken.md.
@@ -13,8 +13,12 @@ from pptx import Presentation
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 METHOD = 'ScoliosisGait'
-BASE = r'C:\Papers\候選論文\NeuroFlow\NeuroFlow_slides.pptx'   # read only, style source
 OUT = os.path.join(HERE, METHOD + '_slides.pptx')
+# Style source (read only). Only its masters, layouts and first two slides are used, so the finished
+# deck works as its own base: without the original file, or to use another one, set SLIDE_BASE.
+BASE = os.environ.get('SLIDE_BASE') or r'C:\Papers\候選論文\NeuroFlow\NeuroFlow_slides.pptx'
+if not os.path.exists(BASE):
+    BASE = OUT
 REP = os.path.normpath(os.path.join(HERE, '..', '..'))
 NS = ('xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" '
       'xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" '
@@ -828,7 +832,7 @@ textbox(sl, 0.92, 6.12, 11.5, 0.4, ['First step: **settle how to test**, then co
 
 # --- 15 : AI use (closes the main talk; no section is highlighted in the navigation bar)
 sl = new(TITLE_ONLY, None, 'How AI Was Used in This Project')
-label(sl, 0.92, 2.05, 11.5, 'Tools', 'Claude (Anthropic) in Claude Code; Codex (OpenAI)', sz=1800)
+label(sl, 0.92, 2.05, 11.5, 'Tools', 'Claude Code (Anthropic), Codex (OpenAI) and Antigravity with Gemini (Google)', sz=1800)
 table(sl, 0.92, 2.55, [2.6, 8.9],
       [['Step', 'What AI did'],
        ['Code', 'Wrote and revised code for synthesis, training and evaluation'],

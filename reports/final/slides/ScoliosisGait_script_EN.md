@@ -126,7 +126,7 @@ So the two differ in size as well as in shape.
 > **Q&A: Is the new label correct?**
 > - It is a label by design, from the target angle. The student was not a patient, so we cannot check that a real patient would look like this.
 > **Q&A: Why 1.65?**
-> - It is a fixed setting in our code. An earlier version, HYB-01, moved positive clips by only about 1.5 pixels and its curve classes were near chance. Our documents give no clinical basis for the number.
+> - It is a fixed setting in our code. An earlier version, HYB-01, moved positive clips by only about 1.5 pixels and its curve classes were near chance. An AI assistant set the number when it wrote the code and gave no reason. There is no clinical basis for it, and we found no test of other values.
 > **Q&A: How many students are used?**
 > - 486 different negative training clips. 51 of them are used twice to reach 537. We count clips, not students.
 
@@ -165,6 +165,8 @@ So we cannot say what happens when patients are even rarer.
 
 > **Q&A: Which planned experiments are missing?**
 > - E5 (class ratios 1:1:2, 1:1:4 and 1:1:16) and E8 (a stronger baseline with an extra neutral branch) have no results. E6 (synthetic only) was used only as pretraining for E15. Of the planned E7 ablations, only the one with synthetic negatives has results.
+> **Q&A: Why were they not finished?**
+> - After naive mixing failed, we paused the remaining runs on December 18 and fixed the synthesis first. We did not go back to them.
 > **Q&A: Did synthetic pretraining help?**
 > - No. E15 reaches 80.9 ± 4.3% Macro F1, against 82.2 ± 1.2% for E2.
 
@@ -444,7 +446,8 @@ Only then is it fair to compare synthetic data again.
 ## Slide 17: How AI Was Used in This Project
 
 We used AI heavily in this project,
-mainly Claude Code, and also Codex.
+mainly Claude Code, Codex,
+and Gemini inside Google Antigravity.
 
 They wrote and revised code, ran jobs, computed statistics,
 and drafted the report, these slides and this script.

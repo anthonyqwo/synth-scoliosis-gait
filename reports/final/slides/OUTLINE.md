@@ -3,7 +3,7 @@
 - 題目：**Can Real Spine Curves Improve Gait-Based Scoliosis Screening?**
 - 報告人：Yu-An Tang、Shiang-Yu Hou，National Yang Ming Chiao Tung University，December 2026
 - 對象：AIMI 課程師生；原訂 15 分鐘（不含問答），後來改為以內容為主，不必精確
-- 主簡報 15 頁（含封面、Outline、AI 使用說明），附錄 5 頁；投影片用英文
+- 主簡報 17 頁（含封面、Outline、AI 使用說明），附錄 5 頁；投影片用英文
 - 全場只要記住一句話：保留真實步態的合成資料有潛力，但優勢會隨評估方式改變，還不能歸功於脊椎形變
 
 Outline 頁上方的兩個標籤改為「What we did and found」（前四段）與「What is still open」（Discussion）。
@@ -28,7 +28,7 @@ Outline 頁上方的兩個標籤改為「What we did and found」（前四段）
 | 14 | Conclusion | Conclusion | 完全合成人體沒有幫助；真實步態加變形有潛力；形變的獨立效果與真實曲線的優勢都未證實 | – |
 | 15 | Discussion | Which Evaluation Should We Trust? | 訓練看 30 幀，測試看約 300 幀。姿態模型的方向相反（13 個權重全部上升）。內部驗證集上 E2 也上升，所以不能歸因於輸入類型 | 示意圖加斜線圖；標明暫定 |
 | 16 | Discussion | What These Results Cannot Show, and What Comes Next | 沒有配對的 X 光與步態；切分不是受試者獨立；測試集已多次查看；只有 3 個種子。下一步：完成 EVAL-04 與缺少的 seed 0、受試者獨立切分、新的測試資料 | 限制對應下一步的表格 |
-| 17 | – | How AI Was Used in This Project | Claude Code 與 Codex 參與了程式、實驗執行、分析、報告與簡報；兩人的部分另列 | 表格 |
+| 17 | – | How AI Was Used in This Project | Claude Code、Codex 與 Antigravity（Gemini）參與了程式、實驗執行、分析、報告與簡報；兩人的部分另列 | 表格 |
 
 ## 附錄（問答用）
 
