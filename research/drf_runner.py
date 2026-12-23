@@ -4,6 +4,7 @@ Usage:
     python -m research.drf_runner --exp DEV_P0 --seed 0 --smoke-iters 20
     python -m research.drf_runner --exp DEV_P0 DEV_P1 DEV_P2 DEV_P4 DEV_P3 DEV_P5 DEV_P6 --seed 0
     python -m research.drf_runner --exp P0 --seed 0 --report-dir reports/a/P0-00
+    python -m research.drf_runner --exp P0 --seed 0 --skip-train --clip-frames 30 --report-dir reports/a/P0-00-clip30
 """
 import argparse
 import csv
@@ -20,7 +21,7 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 PREPARED = ROOT / "output" / "prepared"
 OFFICIAL_SPLIT = ROOT / "third_party" / "OpenGait" / "datasets" / "Scoliosis1K" / "Scoliosis1K_118.json"
-HYB02_DIR = ROOT / "output" / "v2" / "hyb02"
+HYB02_DIR = ROOT / "output" / "v2" / "HYB02"
 
 
 def _git_info():
@@ -59,10 +60,11 @@ def verify_split_integrity(cfg_path: Path, is_dev: bool):
     syn_ids = [sid for sid in train_ids if sid.startswith("S_")]
     for sid in syn_ids:
         meta_p = HYB02_DIR / f"{sid}.json"
-        if meta_p.exists():
-            src = json.loads(meta_p.read_text(encoding="utf-8"))["source_negative"]
-            if src not in train_ids or src in test_ids:
-                raise AssertionError(f"Synthetic clip {sid} leaks source_negative outside TRAIN_SET!")
+        if not meta_p.exists():
+            raise FileNotFoundError(f"Cannot check the source of a synthetic clip, missing {meta_p}")
+        src = json.loads(meta_p.read_text(encoding="utf-8"))["source_negative"]
+        if src not in train_ids or src in test_ids:
+            raise AssertionError(f"Synthetic clip {sid} leaks source_negative outside TRAIN_SET!")
     return cfg, len(train_ids), len(test_ids), len(syn_ids)
 
 
@@ -82,7 +84,10 @@ def _make_smoke_cfg(cfg_path: Path, smoke_iters: int) -> Path:
     return out
 
 
-def run_one(exp: str, seed: int, smoke_iters: int = 0, skip_train: bool = False, report_dir: Path | None = None):
+def run_one(exp: str, seed: int, smoke_iters: int = 0, skip_train: bool = False,
+            report_dir: Path | None = None, clip_frames: int = 0):
+    if clip_frames and not skip_train:
+        raise ValueError("--clip-frames re-evaluates existing weights, add --skip-train")
     is_dev = exp.startswith("DEV_")
     cfg_path = PREPARED / f"{exp}.yaml"
     if not cfg_path.exists():
@@ -124,12 +129,14 @@ def run_one(exp: str, seed: int, smoke_iters: int = 0, skip_train: bool = False,
         "--seed",
         str(seed),
     ]
+    if clip_frames:
+        cmd_ev += ["--clip-frames", str(clip_frames)]
     print(f"=== [{exp} seed={seed}] EVAL (iter={total_iter}, n_eval={n_test}) ===", flush=True)
     subprocess.run(cmd_ev, cwd=ROOT, env=env, check=True)
     eval_sec = round(time.time() - t1, 1)
 
     save_name = f"{cfg['evaluator_cfg']['save_name']}_seed{seed}"
-    eval_dir = ROOT / "output" / cfg["data_cfg"]["dataset_name"] / cfg["model_cfg"]["model"] / save_name / f"eval_{total_iter:05d}"
+    eval_dir = ROOT / "output" / cfg["data_cfg"]["dataset_name"] / cfg["model_cfg"]["model"] / save_name / (f"eval_{total_iter:05d}" + (f"_clip{clip_frames}" if clip_frames else ""))
     metrics_path = eval_dir / "metrics.json"
     pred_path = eval_dir / "predictions.csv"
     if not metrics_path.exists() or not pred_path.exists():
@@ -157,6 +164,7 @@ def run_one(exp: str, seed: int, smoke_iters: int = 0, skip_train: bool = False,
         "n_train": n_train,
         "n_syn": n_syn,
         "n_eval": n_test,
+        "eval_pooling": f"mean logits over {clip_frames}-frame clips" if clip_frames else "all frames",
         "row_sums": row_sums,
         "metrics": report["metrics"],
         "confusion_matrix": cm,
@@ -190,6 +198,7 @@ def main():
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--smoke-iters", type=int, default=0)
     parser.add_argument("--skip-train", action="store_true")
+    parser.add_argument("--clip-frames", type=int, default=0)
     parser.add_argument("--report-dir", type=str, default="")
     parser.add_argument("--summary-out", type=str, default="")
     args = parser.parse_args()
@@ -197,7 +206,7 @@ def main():
     results = []
     for exp in args.exp:
         rdir = Path(args.report_dir) / exp if args.report_dir and len(args.exp) > 1 else (Path(args.report_dir) if args.report_dir else None)
-        res = run_one(exp, args.seed, args.smoke_iters, args.skip_train, rdir)
+        res = run_one(exp, args.seed, args.smoke_iters, args.skip_train, rdir, args.clip_frames)
         results.append(res)
 
     if args.summary_out:
