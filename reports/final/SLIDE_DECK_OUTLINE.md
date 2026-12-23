@@ -1,6 +1,6 @@
 # AIMI 期末簡報大綱（18 頁，2026-12-23 修訂稿）
 
-> 這是中文規劃稿。實際製作的英文簡報共 22 頁（主簡報 17 頁、附錄 5 頁），頁序以 [`slides/OUTLINE.md`](slides/OUTLINE.md) 為準，檔案見 [`slides/ScoliosisGait_slides.pdf`](slides/ScoliosisGait_slides.pdf)。
+> 這是中文規劃稿。實際製作的英文簡報共 24 頁（主簡報 19 頁、附錄 5 頁），頁序以 [`slides/OUTLINE.md`](slides/OUTLINE.md) 為準，檔案見 [`slides/ScoliosisGait_slides.pdf`](slides/ScoliosisGait_slides.pdf)。
 
 **全場只要記住一句話：** 保留真實步態外觀的合成資料有潛力，但它的優勢會隨評估方式改變，目前還不能歸功於脊椎形變。
 
