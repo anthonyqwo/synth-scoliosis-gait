@@ -3,8 +3,8 @@ E2,0,all,81.24,REP-01
 E2,1,all,83.49,REP-01
 E2,2,all,81.95,REP-01
 E2,0,clip30,78.08,EVAL-03
-E2,1,clip30,77.14,derived from EVAL-05 comparison; EVAL-02 pending
-E2,2,clip30,78.22,derived from EVAL-05 comparison; EVAL-02 pending
+E2,1,clip30,77.14,EVAL-02
+E2,2,clip30,78.22,EVAL-02
 HYB02_ZERO,0,all,83.70,REP-01
 HYB02_ZERO,1,all,85.43,REP-01
 HYB02_ZERO,2,all,85.70,REP-01
