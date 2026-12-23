@@ -1,0 +1,26 @@
+{
+  "task_id": "EVAL-03",
+  "commit": "2186460",
+  "dirty": false,
+  "device": "cuda",
+  "gpu": "NVIDIA GeForce RTX 4060 Ti",
+  "os": "Windows",
+  "python": "3.10.11",
+  "torch": "2.14.1+cu126",
+  "cuda": "12.6",
+  "numpy": "2.2.6",
+  "split": "official_118",
+  "eval_n": 749,
+  "test_frames_per_sequence": 300,
+  "clip_frames": 30,
+  "weights_iter": 20000,
+  "retrained": false,
+  "failed": 0,
+  "original_evals_unchanged": true,
+  "bootstrap": {
+    "n": 10000,
+    "seed": 42,
+    "unit": "sequence"
+  },
+  "dev_p0_gpu_vs_cpu_predictions": "149/149 equal"
+}
