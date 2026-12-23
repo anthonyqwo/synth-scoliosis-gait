@@ -1,0 +1,17 @@
+{
+  "task_id": "EVAL-01",
+  "commit": "0615eab",
+  "dirty": true,
+  "note": "dirty: research/clip_dev.py, reports and TASKS.md were not committed yet. synthgait/clips.py is as committed.",
+  "device": "cpu",
+  "precision": "float32",
+  "os": "Windows-10-10.0.26300-SP0",
+  "python": "3.10.11",
+  "torch": "2.14.1+cu126",
+  "numpy": "2.2.6",
+  "split": "dev_118_split TEST_SET (149, inside official TRAIN_SET)",
+  "weights_iter": 12000,
+  "seed": 0,
+  "official_test_used": false,
+  "failed": 0
+}
