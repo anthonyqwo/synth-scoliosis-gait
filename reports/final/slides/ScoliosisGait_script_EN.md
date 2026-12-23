@@ -1,6 +1,6 @@
 # Speaker Script (English)
 
-Main talk: slides 1–16. Slides 17–21 are backup.
+Main talk: slides 1–17. Slides 18–22 are backup.
 Lines are broken at breathing points, and a blank line is a short pause. Lines that start with `>` are Q&A notes and are not read.
 The read-aloud version, `ScoliosisGait_script_EN_spoken.md`, is generated from this file by `make_spoken.py`. Edit this file, then run that script and `build_slides.py`.
 
@@ -87,7 +87,50 @@ so any difference later is not about the amount of data.
 > **Q&A: Can test subjects leak into HYB-02?**
 > - All source clips come from the training set, and the check found no test sequence. The official split is by sequence, though, so the same person could still appear on both sides.
 
-## Slide 5: What We Planned and What We Changed
+## Slide 5: How HYB-02 Warps a Real Silhouette
+
+HYB-02 is our main method, so let us go through it step by step.
+
+First, we take a real walking clip
+of a student who was labeled negative.
+
+Second, we take a real spine curve from an X-ray
+and scale it to a target angle.
+
+Third, we shift the silhouette.
+At every height of the trunk, the spine tells us
+how far to move the pixels to the side.
+The shoulders tilt, and the outline of the ribs changes too.
+The legs, the top of the head and the walking rhythm stay the same.
+
+Fourth, the clip gets a new label from its target angle.
+From 0 to 5 degrees it stays negative.
+From 8 to 12 it is neutral,
+and from 15 to 45 it is positive.
+
+This last step explains why we need zero warp.
+Zero warp uses the same clip and the same new label,
+but nothing moves at all.
+If it works equally well, the shape is not the reason.
+
+Now look at the chart.
+The shifts are really small.
+In a picture that is 64 pixels wide,
+a neutral clip moves by about 1.3 pixels,
+and a positive clip by about 3.6 pixels.
+And this is after we enlarge the shift 1.65 times.
+
+Also, the sine warp moves a little less than HYB-02.
+So the two differ in size as well as in shape.
+
+> **Q&A: Is the new label correct?**
+> - It is a label by design, from the target angle. The student was not a patient, so we cannot check that a real patient would look like this.
+> **Q&A: Why 1.65?**
+> - It is a fixed setting in our code. An earlier version, HYB-01, moved positive clips by only about 1.5 pixels and its curve classes were near chance. Our documents give no clinical basis for the number.
+> **Q&A: How many students are used?**
+> - 486 different negative training clips. 51 of them are used twice to reach 537. We count clips, not students.
+
+## Slide 6: What We Planned and What We Changed
 
 Before the results, we want to be clear about our original plan,
 because this project changed a lot on the way.
@@ -125,7 +168,7 @@ So we cannot say what happens when patients are even rarer.
 > **Q&A: Did synthetic pretraining help?**
 > - No. E15 reaches 80.9 ± 4.3% Macro F1, against 82.2 ± 1.2% for E2.
 
-## Slide 6: The Geometry Improved, but Only in Simulation
+## Slide 7: The Geometry Improved, but Only in Simulation
 
 Before training, we checked the geometry,
 because bad shapes would make the later results meaningless.
@@ -148,7 +191,7 @@ And better geometry does not mean better screening.
 > **Q&A: What are the 180 simulations?**
 > - Each bar is 180 runs from 5 VerSe CT templates, with a template that differs from the target. They are repeated conditions, not 180 patients.
 
-## Slide 7: Experimental Setting: Each Control Rules Out One Explanation
+## Slide 8: Experimental Setting: Each Control Rules Out One Explanation
 
 Now the experiments.
 We use the official Scoliosis1K split,
@@ -181,7 +224,7 @@ so all of these comparisons are exploratory.
 > **Q&A: Doesn't zero warp have wrong labels?**
 > - Yes, on purpose. It takes a negative clip, keeps the neutral or positive label, and shifts nothing. Any gain over E2 therefore cannot come from the spine shape.
 
-## Slide 8: Naive Mixing Taught the Model to Spot Fakes
+## Slide 9: Naive Mixing Taught the Model to Spot Fakes
 
 Our first attempt failed, and it shaped everything after it.
 
@@ -208,7 +251,7 @@ so "looks synthetic" became a shortcut for "patient".
 > **Q&A: Did you add synthetic negatives?**
 > - Yes, in E7. Macro F1 was still only 16.1%. Both runs have one seed.
 
-## Slide 9: Fully Synthetic Bodies Never Beat Repeating Real Data
+## Slide 10: Fully Synthetic Bodies Never Beat Repeating Real Data
 
 Next, we gave every class the same share of synthetic data.
 This removed the collapse.
@@ -233,7 +276,7 @@ can still tell synthetic from real every single time.
 > **Q&A: How much synthetic data is in each batch?**
 > - One of the 8 sequences in a batch is synthetic, chosen independently of its class.
 
-## Slide 10: Keeping Real Gait Makes the Source Harder to Spot
+## Slide 11: Keeping Real Gait Makes the Source Harder to Spot
 
 That is why we moved to real gait.
 Before training, we asked two questions about each data set.
@@ -260,7 +303,7 @@ But it was our best candidate, so we trained with it.
 > **Q&A: Which features are these?**
 > - Both axes use frozen E1 features. With raw outline features, HYB-02 scores 59.8% for the source and 38.2% for the curve class. The two feature sets should not be mixed.
 
-## Slide 11: Whole-Sequence Test: HYB-02 Wins in All Three Seeds
+## Slide 12: Whole-Sequence Test: HYB-02 Wins in All Three Seeds
 
 Here is the result with the standard test,
 where the model looks at the whole sequence at once.
@@ -285,7 +328,7 @@ from 66.7% to 80.2%.
 If we had stopped here,
 we would have told you that spine curves work.
 
-## Slide 12: 30-Frame Test: the Advantage Is No Longer Clear
+## Slide 13: 30-Frame Test: the Advantage Is No Longer Clear
 
 But we did not stop there,
 and this is the most important slide of the talk.
@@ -325,7 +368,7 @@ But the clean story from the last slide is gone.
 > **Q&A: Which test is the main one?**
 > - The whole-sequence test stays the main one, because it was chosen first. We report both and never pick the better one for each model.
 
-## Slide 13: Conclusion: Promising, but Not Yet Proven
+## Slide 14: Conclusion: Promising, but Not Yet Proven
 
 So, three conclusions.
 
@@ -340,7 +383,7 @@ The advantage depends on how we test,
 and we do not have enough evidence
 that a real curve is better than a simple sine curve.
 
-## Slide 14: Which Test Should We Trust?
+## Slide 15: Which Test Should We Trust?
 
 That leaves an open question: which test should we trust?
 
@@ -370,7 +413,7 @@ Some seeds are missing, and the validation set is small.
 > **Q&A: Do pose models beat the baseline?**
 > - No. All 13 weights gain 7 to 25 points with 30-frame clips, but every mean stays below E2.
 
-## Slide 15: What These Results Cannot Show, and What Comes Next
+## Slide 16: What These Results Cannot Show, and What Comes Next
 
 Finally, the limits, each with a next step.
 
@@ -398,7 +441,7 @@ which does not match the screening labels exactly.
 The first step is to settle how to test.
 Only then is it fair to compare synthetic data again.
 
-## Slide 16: How AI Was Used in This Project
+## Slide 17: How AI Was Used in This Project
 
 We used AI heavily in this project,
 mainly Claude Code, and also Codex.
@@ -414,14 +457,14 @@ and no image generator was used.
 
 Thank you. We are happy to take questions.
 
-## Appendix (Slide 17): All 14 Configurations
+## Appendix (Slide 18): All 14 Configurations
 
 (Backup slide. Use it if someone asks about another model.)
 
 This table lists all 14 configurations, including the failed ones.
 Rows with one seed have no standard deviation.
 
-## Appendix (Slide 18): Paired Differences Under Both Tests
+## Appendix (Slide 19): Paired Differences Under Both Tests
 
 (Backup slide. Use it if someone asks for the numbers per seed.)
 
@@ -433,7 +476,7 @@ So part of the gain does not need any spine shape.
 > **Q&A: Is the p-value of 0.00077 still valid?**
 > - It describes HYB-02 against E2 over 3 seeds on the whole-sequence test. It is not corrected for multiple tests and does not cover the choice of test.
 
-## Appendix (Slide 19): Pose Models Do Not Beat Silhouettes Yet
+## Appendix (Slide 20): Pose Models Do Not Beat Silhouettes Yet
 
 (Backup slide. Use it if someone asks about pose or fusion.)
 
@@ -442,7 +485,7 @@ But every average is still below the silhouette baseline.
 
 This table is provisional, because several seeds are missing.
 
-## Appendix (Slide 20): Real Curves Vary More Than Sine Curves
+## Appendix (Slide 21): Real Curves Vary More Than Sine Curves
 
 (Backup slide. Use it if someone asks why we use real curves.)
 
@@ -452,7 +495,7 @@ Sine curves put the peak in almost the same place every time.
 But this is only a difference in shape.
 We have not confirmed that it improves screening.
 
-## Appendix (Slide 21): HYB-02 Mainly Removes Missed Neutral Cases
+## Appendix (Slide 22): HYB-02 Mainly Removes Missed Neutral Cases
 
 (Backup slide. Use it if someone asks which errors change.)
 

@@ -1,6 +1,6 @@
 # 講稿（中文）
 
-主簡報是第 1–16 頁，第 17–21 頁是問答用的附錄。內容和英文講稿逐頁對應。
+主簡報是第 1–17 頁，第 18–22 頁是問答用的附錄。內容和英文講稿逐頁對應。
 頁面下方的「Q&A 備註」報告時不念，被問到時再用。數字都取自 `reports/` 裡的結果檔和 `data_extra.json`。
 
 ## 第 1 頁：Can Real Spine Curves Improve Gait-Based Scoliosis Screening?
@@ -41,7 +41,32 @@
 > **Q&A 備註（不念）：HYB-02 會不會用到測試集的人？**
 > - 來源影片都在訓練集，檢查後沒有發現測試序列。但官方是以序列切分，同一個人仍可能同時出現在兩邊。
 
-## 第 5 頁：What We Planned and What We Changed
+## 第 5 頁：How HYB-02 Warps a Real Silhouette
+
+HYB-02 是我們的主要方法，所以一步一步說明。
+
+第一步，拿一段真實的走路影片，這位學生的標籤是陰性。
+
+第二步，拿一條真實 X 光的脊椎曲線，縮放到目標角度。
+
+第三步，移動剪影。在軀幹的每個高度，脊椎會告訴我們像素要往旁邊移多少。肩膀會傾斜，肋骨的輪廓也會改變。腿、頭頂和走路的節奏都保持不變。
+
+第四步，依照目標角度給這段影片新的標籤：0 到 5 度仍是陰性，8 到 12 度是中性，15 到 45 度是陽性。
+
+最後這一步說明了為什麼需要 Zero warp。它用同一段影片、同樣的新標籤，但完全沒有移動。如果它的效果一樣好，原因就不是形狀。
+
+再看圖表，位移其實很小。在 64 像素寬的畫面裡，中性影片大約移動 1.3 個像素，陽性大約 3.6 個像素，而且這已經是放大 1.65 倍之後的結果。
+
+另外，Sine warp 的位移比 HYB-02 小一點，所以兩者的差別不只有形狀，也包括大小。
+
+> **Q&A 備註（不念）：新的標籤是正確的嗎？**
+> - 這是依目標角度設計出來的標籤。這位學生不是患者，所以無法檢查真正的患者是不是長這樣。
+> **Q&A 備註（不念）：為什麼是 1.65？**
+> - 這是程式裡的固定設定。更早的版本 HYB-01，陽性影片只移動約 1.5 個像素，曲線類別幾乎分不出來。我們的文件沒有記錄這個數字的臨床依據。
+> **Q&A 備註（不念）：用了多少學生？**
+> - 用了 486 段不同的陰性訓練影片，其中 51 段用了兩次，湊滿 537 段。我們算的是影片段數，不是人數。
+
+## 第 6 頁：What We Planned and What We Changed
 
 在看結果之前，我們想先說清楚原本的計畫，因為這個專題中途改了很多。
 
@@ -64,7 +89,7 @@
 > **Q&A 備註（不念）：合成預訓練有幫助嗎？**
 > - 沒有。E15 的 Macro F1 是 80.9 ± 4.3%，E2 是 82.2 ± 1.2%。
 
-## 第 6 頁：The Geometry Improved, but Only in Simulation
+## 第 7 頁：The Geometry Improved, but Only in Simulation
 
 訓練之前，我們先檢查幾何。如果形狀本身就不對，後面的結果也沒有意義。
 
@@ -77,7 +102,7 @@
 > **Q&A 備註（不念）：180 次模擬是什麼？**
 > - 每根長條是 180 次模擬，來自 5 份 VerSe CT 模板，而且模板和目標不是同一份。這是重複的條件，不是 180 位病人。
 
-## 第 7 頁：Experimental Setting: Each Control Rules Out One Explanation
+## 第 8 頁：Experimental Setting: Each Control Rules Out One Explanation
 
 接著是實驗。我們用 Scoliosis1K 的官方切分，訓練 744 段，測試 749 段，網路和訓練長度都固定。主要指標是 Macro F1，它讓三個類別的權重相同，所以模型不能靠忽略少見類別來拿高分。
 
@@ -92,7 +117,7 @@
 > **Q&A 備註（不念）：Zero warp 的標籤不就是錯的嗎？**
 > - 對，這是刻意的。它拿陰性影片，保留中性或陽性的標籤，但完全不變形。因此它若比 E2 好，原因不會是脊椎形狀。
 
-## 第 8 頁：Naive Mixing Taught the Model to Spot Fakes
+## 第 9 頁：Naive Mixing Taught the Model to Spot Fakes
 
 第一次嘗試失敗了，而這次失敗決定了後面的做法。我們直接把合成患者混進真實資料。
 
@@ -103,7 +128,7 @@
 > **Q&A 備註（不念）：有加入合成的陰性嗎？**
 > - 有，就是 E7，Macro F1 仍然只有 16.1%。這兩個實驗都只有一個種子。
 
-## 第 9 頁：Fully Synthetic Bodies Never Beat Repeating Real Data
+## 第 10 頁：Fully Synthetic Bodies Never Beat Repeating Real Data
 
 接著，我們讓每個類別有相同比例的合成資料，崩潰的情形消失了，但分數還是偏低。
 
@@ -116,7 +141,7 @@
 > **Q&A 備註（不念）：每一批有多少合成資料？**
 > - 每批 8 段中有 1 段是合成的，而且和類別無關，獨立抽選。
 
-## 第 10 頁：Keeping Real Gait Makes the Source Harder to Spot
+## 第 11 頁：Keeping Real Gait Makes the Source Harder to Spot
 
 所以我們改用真實步態。訓練之前，我們先對每組資料問兩個問題。
 
@@ -129,7 +154,7 @@ HYB-02 並不完美。隨機是 50%，所以它的來源仍可以部分辨識。
 > **Q&A 備註（不念）：這是哪一組特徵？**
 > - 兩個軸都用凍結的 E1 特徵。如果用原始輪廓特徵，HYB-02 的來源辨識是 59.8%，曲線類別是 38.2%。兩組特徵不能混用。
 
-## 第 11 頁：Whole-Sequence Test: HYB-02 Wins in All Three Seeds
+## 第 12 頁：Whole-Sequence Test: HYB-02 Wins in All Three Seeds
 
 這是標準測試的結果，模型一次看完整段影片。
 
@@ -139,7 +164,7 @@ HYB-02 的 Macro F1 是 88.2%，基準是 82.2%，多了 5.95 個百分點，而
 
 如果我們停在這裡，就會告訴大家：脊椎曲線有效。
 
-## 第 12 頁：30-Frame Test: the Advantage Is No Longer Clear
+## 第 13 頁：30-Frame Test: the Advantage Is No Longer Clear
 
 但我們沒有停在這裡，而這是整場報告最重要的一頁。
 
@@ -160,7 +185,7 @@ HYB-02 的 Macro F1 是 88.2%，基準是 82.2%，多了 5.95 個百分點，而
 > **Q&A 備註（不念）：哪一種是主要的測試？**
 > - 仍以整段測試為主，因為它是先決定的。兩種結果都會列出，不替個別模型挑比較好的那一種。
 
-## 第 13 頁：Conclusion: Promising, but Not Yet Proven
+## 第 14 頁：Conclusion: Promising, but Not Yet Proven
 
 所以有三個結論。
 
@@ -170,7 +195,7 @@ HYB-02 的 Macro F1 是 88.2%，基準是 82.2%，多了 5.95 個百分點，而
 
 第三，我們還不知道原因。優勢會隨測試方式改變，而且目前的證據不足以說明真實曲線比簡單的正弦曲線好。
 
-## 第 14 頁：Which Test Should We Trust?
+## 第 15 頁：Which Test Should We Trust?
 
 這就留下一個問題：該相信哪一種測試？
 
@@ -187,7 +212,7 @@ HYB-02 的 Macro F1 是 88.2%，基準是 82.2%，多了 5.95 個百分點，而
 > **Q&A 備註（不念）：姿態模型有贏過基準嗎？**
 > - 沒有。13 個權重改用 30 幀片段後都上升 7 到 25 點，但平均仍然都低於 E2。
 
-## 第 15 頁：What These Results Cannot Show, and What Comes Next
+## 第 16 頁：What These Results Cannot Show, and What Comes Next
 
 最後是限制，每一項都對應下一步。
 
@@ -205,7 +230,7 @@ HYB-02 的 Macro F1 是 88.2%，基準是 82.2%，多了 5.95 個百分點，而
 
 第一步是先決定怎麼測試，之後再比較合成資料才公平。
 
-## 第 16 頁：How AI Was Used in This Project
+## 第 17 頁：How AI Was Used in This Project
 
 這個專題大量使用 AI，主要是 Claude Code，也用了 Codex。它們撰寫和修改程式、執行工作、計算統計，也起草了報告、這份投影片和講稿。
 
@@ -215,13 +240,13 @@ HYB-02 的 Macro F1 是 88.2%，基準是 82.2%，多了 5.95 個百分點，而
 
 謝謝大家，歡迎提問。
 
-## 附錄（第 17 頁）：All 14 Configurations
+## 附錄（第 18 頁）：All 14 Configurations
 
 （備用頁，有人問到其他模型時使用。）
 
 這張表列出全部 14 種設定，失敗的也包括在內。只有一個種子的列沒有標準差。
 
-## 附錄（第 18 頁）：Paired Differences Under Both Tests
+## 附錄（第 19 頁）：Paired Differences Under Both Tests
 
 （備用頁，有人問到各種子的數字時使用。）
 
@@ -230,19 +255,19 @@ HYB-02 的 Macro F1 是 88.2%，基準是 82.2%，多了 5.95 個百分點，而
 > **Q&A 備註（不念）：p = 0.00077 還有效嗎？**
 > - 它描述的是整段測試下，HYB-02 和 E2 在三個種子上的差異。沒有校正多重比較，也沒有考慮測試方式的選擇。
 
-## 附錄（第 19 頁）：Pose Models Do Not Beat Silhouettes Yet
+## 附錄（第 20 頁）：Pose Models Do Not Beat Silhouettes Yet
 
 （備用頁，有人問到姿態或融合模型時使用。）
 
 13 個姿態與融合權重改用 30 幀片段後都進步，但平均仍然都低於剪影基準。這張表是暫定結果，因為還缺幾個種子。
 
-## 附錄（第 20 頁）：Real Curves Vary More Than Sine Curves
+## 附錄（第 21 頁）：Real Curves Vary More Than Sine Curves
 
 （備用頁，有人問到為什麼用真實曲線時使用。）
 
 真實曲線彎曲的位置各不相同，正弦曲線的頂點幾乎每次都在同一個位置。但這只是形狀上的差異，我們還沒有確認它能改善篩檢。
 
-## 附錄（第 21 頁）：HYB-02 Mainly Removes Missed Neutral Cases
+## 附錄（第 22 頁）：HYB-02 Mainly Removes Missed Neutral Cases
 
 （備用頁，有人問到改善了哪些錯誤時使用。）
 
