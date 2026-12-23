@@ -133,5 +133,59 @@
    ]
   ],
   "note": "744 real sequences were all predicted negative; 448 synthetic ones all neutral or positive (RESEARCH_PLAN_3D.md)"
+ },
+ "warp_max_shift_px": {
+  "note": "Largest shift of each clip in pixels on 64 x 64 silhouettes; mean and SD over clips. Shift gain 1.65 (research/e14_hybrid_v2.py).",
+  "HYB02": {
+   "negative": {
+    "n": 89,
+    "mean": 0.3063,
+    "sd": 0.2721
+   },
+   "neutral": {
+    "n": 224,
+    "mean": 1.2512,
+    "sd": 0.4533
+   },
+   "positive": {
+    "n": 224,
+    "mean": 3.5519,
+    "sd": 1.4409
+   }
+  },
+  "HYB02_SINE": {
+   "negative": {
+    "n": 89,
+    "mean": 0.2422,
+    "sd": 0.1927
+   },
+   "neutral": {
+    "n": 224,
+    "mean": 1.007,
+    "sd": 0.2784
+   },
+   "positive": {
+    "n": 224,
+    "mean": 2.9143,
+    "sd": 0.9334
+   }
+  },
+  "HYB02_ZERO": {
+   "negative": {
+    "n": 89,
+    "mean": 0.0,
+    "sd": 0.0
+   },
+   "neutral": {
+    "n": 224,
+    "mean": 0.0,
+    "sd": 0.0
+   },
+   "positive": {
+    "n": 224,
+    "mean": 0.0,
+    "sd": 0.0
+   }
+  }
  }
 }
