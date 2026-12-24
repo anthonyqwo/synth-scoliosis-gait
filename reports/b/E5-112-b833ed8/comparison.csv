@@ -1,0 +1,13 @@
+pooling,contrast,metric,n_seeds,seed0,seed1,seed2,mean_pp,t95_lo,t95_hi,verdict
+all,HYB02 - REAL112,accuracy,2,,0.26,0.53,,,,pending
+all,HYB02 - REAL112,recall_positive,2,,0.00,-0.77,,,,pending
+all,REAL112 - E2,accuracy,2,,0.79,2.65,,,,
+all,REAL112 - E2,recall_positive,2,,3.47,6.18,,,,
+all,HYB02 - E2,accuracy,2,,1.06,3.17,,,,
+all,HYB02 - E2,recall_positive,2,,3.47,5.41,,,,
+clip30,HYB02 - REAL112,accuracy,2,,-6.88,-7.94,,,,pending
+clip30,HYB02 - REAL112,recall_positive,2,,-10.81,-13.51,,,,pending
+clip30,REAL112 - E2,accuracy,2,,9.52,7.14,,,,
+clip30,REAL112 - E2,recall_positive,2,,14.67,12.36,,,,
+clip30,HYB02 - E2,accuracy,2,,2.65,-0.79,,,,
+clip30,HYB02 - E2,recall_positive,2,,3.86,-1.16,,,,
