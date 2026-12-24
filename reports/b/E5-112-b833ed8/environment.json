@@ -1,0 +1,61 @@
+{
+  "task_id": "E5-112-00/01/02",
+  "dirty": false,
+  "analysis": "exploratory",
+  "train_split": "official_112",
+  "train_counts": {
+    "positive": 186,
+    "neutral": 186,
+    "negative": 373
+  },
+  "eval_n_official_112": 748,
+  "eval_n_common": 378,
+  "common_row_sums": {
+    "negative": 110,
+    "neutral": 9,
+    "positive": 259
+  },
+  "batch": [
+    8,
+    4
+  ],
+  "frames": 30,
+  "total_iter": 20000,
+  "failed": 0,
+  "clip30_eval_commit": "fb3a0508d1e16cc306523f20c2da9ba3dcecdabf",
+  "hosts": [
+    {
+      "host": "lab",
+      "seeds": [
+        0,
+        1
+      ],
+      "train_commit": "b833ed83b2c02ac7e11e3791d7f666a4637ceb47",
+      "gpu": "NVIDIA GeForce RTX 3090",
+      "os": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+      "python": "3.13.5",
+      "torch": "2.16.0+cu132",
+      "cuda": "13.2",
+      "numpy": "2.5.5",
+      "kornia": "0.9.2",
+      "einops": "0.8.2",
+      "pyyaml": "6.0.5"
+    },
+    {
+      "host": "nycugpu",
+      "seeds": [
+        2
+      ],
+      "train_commit": "4583e777fa2aed8285037b1fe69dda846a9fd1d8",
+      "gpu": "Tesla T4",
+      "os": "Linux-6.8.0-136-generic-x86_64-with-glibc2.35",
+      "python": "3.10.12",
+      "torch": "2.5.1+cu121",
+      "cuda": "12.1",
+      "numpy": "2.2.6",
+      "kornia": "0.8.2",
+      "einops": "0.8.2",
+      "pyyaml": "6.0.4"
+    }
+  ]
+}
